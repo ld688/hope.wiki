@@ -1,2 +1,2 @@
 Welcome to the hope wiki!
-2019最新版　無料で遊べるFPS,TPSゲーム60本　CSGO追加
+001★★★[ファイルを指定して実行]をクリックし、control userpassword2 password必要のチェックを外し、password入力すれば、次回タスクスケジューラからのログオンはパスワードいらない、自動ログオンができる。
