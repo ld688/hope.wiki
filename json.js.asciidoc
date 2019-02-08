@@ -1,0 +1,275 @@
+console.time(process.argv[1]);
+console.log('//node.jsのパラメータを取得');
+for(var i = 0;i < process.argv.length; i++){
+  console.log("argv[" + i + "] = " + process.argv[i]);
+}
+
+try{
+/*変数定義*/
+var fs = require("fs");
+var path = require('path');
+var inherits = require("util").inherits,
+stream = require('stream');
+//Transform = require('readable-stream').Transform;
+ Transform = stream.Transform ;
+// input
+var readableStream = fs.createReadStream(path.resolve( __dirname , "data.json" ), "utf-8", function(err,data){
+  if(err){
+        console.error(err);
+        process.exit(1);
+  }});
+// output
+var writeableStream = fs.createWriteStream(path.resolve( __dirname , "output.json" ), "utf8",function(err,data){
+  if(err){
+        console.error(err);
+        process.exit(1);
+  }else{
+  console.log(process.memoryUsage());console.timeEnd(process.argv[1]);;
+  }
+});
+
+// 実現クラス定義
+inherits(TransformProcess, Transform);//相続する
+
+
+//実現クラスのインスタンス定義
+var transform = new TransformProcess({ objectMode: true });
+
+//■■処理タスクの実行
+exectask(function(){
+console.log(process.memoryUsage());console.timeEnd(process.argv[1]);});
+}catch(err){
+console.error("エラー：", err.message);;
+}
+
+testfun(callback);
+//■
+function testfun(){
+console.log("testfun実行しました。");
+return true;
+}
+
+//■
+function callback(){
+console.log("callback実行しました。");
+return true;
+}
+
+//■コンストラクタ定義
+function TransformProcess(opts) {
+    Transform.call(this, opts);
+}
+
+
+//■実行タスク定義
+function exectask(){
+/*パターン定義
+inパラメータ1：nfi処理ファイル mkai会員マスタ msha社員マスタ
+inパラメータ2：ksr処理区分：non,rea,sel,int,upd,del
+inパラメータ3：recレコード
+1.jsonファイル読み込みなし、そのままhtml出力 処理区分non
+2.jsonファイル含む一件をhtml出力(複数件の場合、前へ、次へ、登録、更新、削除、curcount件目/total件中を表示) 処理区分rea
+3.画面から条件入力、検索結果を画面へ伝送,2で表示する 処理区分sel
+4.画面からデータ入力、入力データをjsonマスタに登録、登録結果を画面メッセージエリアに表示する 処理区分int
+5.画面からデータ入力、入力データをjsonマスタに更新、更新結果を画面メッセージエリアに表示する 処理区分upd
+6.画面からデータ入力、入力データをjsonマスタに削除、削除結果を画面メッセージエリアに表示する 処理区分del
+*/
+readableStream.pipe(transform).pipe(writeableStream);
+}
+
+//■処理タスク定義---start
+TransformProcess.prototype._transform = function(chunk, encoding, done) {
+
+
+
+/*ファイルに保存
+var data = [
+  { name : "taro",exam : { math : 100, lang : 100 }, grade : "a" },
+  { name : "jiro", exam : { math : 50, lang : 50 }, grade : "c" },
+  { name : "saburo", exam : { math : 10, lang : 10 }, grade : "d" }
+];
+*/
+//jsonデータに一列を追加
+console.log('inputデータ------------------');
+console.log('inputレコード数'+chunk.length);
+
+
+var data = JSON.parse( 
+  chunk ,'utf-8',function(err,data){
+  if(err){
+        console.error(err);
+        process.exit(1);
+  }
+ }
+  ); 
+
+
+
+console.log('データの参照------------------');
+/*
+データの参照
+配列なので添え字([0]とか)を使用できる
+*/
+
+console.log(data[0].name); // => taro
+console.log(data[0].exam.math); // =>100
+
+/*
+jiroのexamのlang、など決め打ちの値が欲しい場合は
+filter関数を使用する。まず
+key「name」のvalueが「jiro」
+という条件にマッチしたものだけを抽出した配列を作り、
+その配列の先頭から必要な値を取り出す。
+*/
+console.log('マッチしたものだけを抽出------------------');
+var matchData = data.filter(function(item, index){
+  if (item.name == "jiro") return true;
+});
+
+if(matchData.length>0){console.log(matchData[0].exam.lang);} // =>50
+
+console.log('データの追加------------------');
+/*
+
+データの追加
+オブジェクトとしてデータを作成し、
+ 既存の配列にpush関数で詰める。
+(既存のデータは配列の中にオブジェクトとして格納されている。
+なので、追加するデータもオブジェクトとして作成し、pushする)
+
+*/
+var addData =
+  { id : 10005,name : "shiro", exam : { math : 10, lang : 100 }, grade : "b" }
+
+data.push(addData);
+
+console.log(data[0].exam.lang); 
+
+console.log('データの削除------------------');
+/*
+データの削除
+jiroのデータを削除したい場合。
+ 抽出のときとは逆に、filter関数を使用して
+条件に当てはまらない全てのデータを抽出した配列を作成し、
+ 既存の配列と置き換える。
+*/
+
+var newData = data.filter(function(item, index){
+  if (item.name != "jiro") return true;
+});
+
+data = newData;
+//for(i=0;i<newData.length;i++){console.log(newData[i].name,newData[i].exam.lang)}; 
+console.log("Total records="+data.length);
+/*
+データの更新
+shiroのexamのmathを75に更新したい場合。
+まずshiroのデータ(オブジェクト)を抜いた配列newDataを作り、
+そこにshiroのデータを更新したchangeDataをpushする。
+*/
+
+var newData = data.filter(function(item, index){
+  if (item.name != "shiro"){
+    return true;
+   }else{
+     item.exam.math=75;return true;
+   }
+});
+
+var changeData = data.filter(function(item, index){
+  if (item.name == "shiro") return true;
+});
+changeData[0].exam.math = 75;
+
+if(changeData != null && changeData.length>0 && typeof(changeData) != undefined ){newData.push(changeData[0]);}
+if(matchData != null && matchData.length>0 && typeof(matchData) != undefined ){newData.push(matchData[0]);}
+// [注意]
+// 最後にchangeArray[0]ではなくchangeArrayでpushすると
+// 更新されたデータだけ配列型で入ってしまう。
+console.log('データの更新前------------------');
+//for(i=0;i<data.length;i++){console.log(data[i].name,data[i].exam.math)}; 
+console.log("Total records="+data.length);
+data = newData;
+console.log('データの更新後------------------');
+
+console.log("Total0 records="+data.length);
+console.log(data);
+
+var size=newData.length;
+console.log("size="+size);
+var data=new Array( );
+var counttotal=0;//ワークレコード数
+var excutetotalrecord=10000*1;//想定トータルレコード数
+var countnull=0;
+do 
+for(i=0;i<size && counttotal <excutetotalrecord;i++){
+
+  if(newData[i] == null || newData[i].length<=0 || typeof(newData[i]) == undefined){
+  countnull++
+    continue;
+  }else{
+  counttotal++;
+  var tempData=new Array();
+  tempData=  { id : Number(excutetotalrecord+counttotal),name : newData[i].name, exam : { math : newData[i].exam.math, lang : newData[i].exam.lang }, grade : newData[i].grade };
+
+  data.push(tempData);
+/*
+  if(counttotal==1 || counttotal<= excutetotalrecord){
+console.log("newData["+i+"].id="+newData[i].id+" excutetotalrecord="+excutetotalrecord+"tempData.id="+tempData.id+" excutetotalrecord="+excutetotalrecord+" counttotal="+counttotal+" excutetotalrecord+counttotal="+Number(excutetotalrecord+counttotal));}
+*/
+  }
+}
+while(counttotal <excutetotalrecord && typeof(newData) != undefined && newData != null && newData.length>0 )
+; 
+console.log("breaknull:",countnull);
+console.log("breaktotal:",counttotal);
+console.log("data.length="+data.length);
+
+/* メモリーアウトしたため、書き直し
+    fs.writeFileSync(path.resolve( __dirname , "data.json" ),JSON.stringify(data,null,"  "),'utf-8',function(err,data){
+  if(err){
+        console.error(err);
+        process.exit(1);
+  }else{
+       // process.stdout.write(data);
+
+  }
+   });
+*/
+
+
+// 読み込み開始(正確には止まってるから再開する)
+
+/*
+readableStream.on('data', function(data) {
+  if (writeableStream.write(data) === false) { // 書き込みがいっぱいいっぱいです
+    // 一旦止める
+    readableStream.pause();
+  }
+});
+ 
+writeableStream.on('drain', function() { // 書き込み再開できます
+  // 書き込み再開
+  readableStream.resume();
+});
+*/
+var chunkBuffer = new Buffer(data);
+chunk=JSON.stringify(data,null,"  ")
+/*
+  if (writeableStream.write(chunk,function(){}) === false) { // 書き込みがいっぱいいっぱいです
+    // 一旦止める
+    readableStream.pause();
+      if (writeableStream.write(chunk,function(){}) === true) { 
+        // 一旦止める
+        writeableStream.resume();
+      }
+  }
+*/
+console.log("書き込みレコード数："+Number(counttotal));
+console.log('outputサイズ'+chunk.length+"byte");
+this.push(chunk);
+done();
+
+};
+//処理タスク定義---end
+
