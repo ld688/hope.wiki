@@ -1,0 +1,43 @@
+loadjson(
+[
+  {
+    "id": "ユーザID",
+    "name": "姓名",
+    "exam": {
+      "math": "算数",
+      "lang": "国語"
+    },
+    "grade": "評価等級"
+  }
+,
+  {
+    "id":"label, id=id, for=id1, name=id,readonly=true,class=lab",
+    "name":"label,id=name,for=name1,name=name,readonly=true,class=lab",
+    "exam": {
+      "math":"label,id=math,for=math1,name=math,readonly=readonly,class=lab",
+      "lang":"label,id=lang,for=lang1,name=lang,readonly=readonly,class=lab"
+    },
+    "grade":"label,id=grade,for=grade1,name=grade,readonly=readonly,class=lab"
+  }
+,
+  {
+    "id": "label,id=id1, name=id1,class=lab",
+    "name": "input, type=text, id=name1, name=name1,class=inp",
+    "exam": {
+      "math": "input, type=text,id=math1,name=math1,class=inp",
+      "lang": "input, type=text,id=lang1,name=lang1,class=inp"
+    },
+    "grade": "input,type=text,id=grade1,name=grade1,class=inp"
+  }
+,
+  {
+    "id": "initid",
+    "name": "",
+    "exam": {
+      "math": "",
+      "lang": ""
+    },
+    "grade": ""
+  }
+]
+)
