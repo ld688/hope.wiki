@@ -28,7 +28,8 @@ loadjson(
       "math": "input, type=text,id=math1,name=math1,class=inp",
       "lang": "input, type=text,id=lang1,name=lang1,class=inp"
     },
-    "grade": "input,type=text,id=grade1,name=grade1,class=inp"
+    "grade": "input,type=text,id=grade1,name=grade1,class=inp",
+    "shorik":"hidden,id=shorik,name=shorik"
   }
 ,
   {
@@ -38,8 +39,10 @@ loadjson(
       "math": "",
       "lang": ""
     },
-    "grade": ""
+    "grade": "",
+    "shorik":""
   }
 ]
 )
+
 ||=
