@@ -1,594 +1,594 @@
-<!DOCTYPE html>
-<head>
-<meta charset="utf-8">
-<title>検索・登録・更新・削除のテスト</title>
-
-<style>
-    .divwraplr,.divwraptm{
-        display:flex;
-        flex-direction:row; /*… 子要素の並ぶ向き*/
-        flex-wrap:wrap; /*… 子要素の折り返し*/
-        justify-content:flex-start; /*… 水平方向の揃え*/
-        align-items:stretch; /*… 垂直方向の揃え*/
-        align-content: space-around; /*… 複数行にした時の揃え*/
-        flex-grow:1; /*… 子要素の伸びる比率*/
-        flex-shrink:1; /*… 子要素の縮む比率*/
-        flex-basis:auto; /*… 子要素のベースとなる幅の指定*/
-        align-self:stretch; /*… 子要素の垂直方向の揃え*/
-        width:31%;
-        height:auto;
-        min-height:1%;
-        min-width:1%;
-        max-width:990px;
-        font-family: 'ＭＳ ゴシック','sans-serif','BatangChe','DotumChe','GlimChe','Terminal';
-        font-size:;
-        padding-top:0.1%;   /*（値）上の余白を指定する */
-        padding-bottom:0.1%;    /*（値）下の余白を指定する*/ 
-        padding-left:0.1%;/*（値）左の余白を指定する */
-        padding-right:0.1%;     /*（値）右の余白を指定する*/
-        margin-top:0.1%;    /*（値）上マージンを指定する */
-        margin-bottom:0.1%;  /*（値）下マージンを指定する */
-        margin-left:0.1%;    /*（値）左マージンを指定する */
-        margin-right:0.1%;    /*（値）右マージンを指定する*/
-        border-top-width:;/*（値）上枠線の太さを指定する */
-        border-bottom-width:;/*（値）下枠線の太さを指定する */
-        border-left-width:;/*（値）左枠線の太さを指定する */
-        border-right-width:;/*（値）右枠線の太さを指定する*/
-        border-top-style:;/*（スタイル）上枠線にスタイルを指定する none：枠線なし/solid：実線/double：二重線/dotted：点線*/
-        border-bottom-style:;/*（スタイル）下枠線にスタイルを指定する none：枠線なし/solid：実線/double：二重線/dotted：点線*/
-        border-left-style:;/*（スタイル）左枠線にスタイルを指定する none：枠線なし/solid：実線/double：二重線/dotted：点線*/
-        border-right-style:;/*（スタイル）右枠線にスタイルを指定するnone：枠線なし/solid：実線/double：二重線/dotted：点線*/
-        border-top-color:;/*（色）上枠線に色を指定する */
-        border-bottom-color:;/*（色）下枠線に色を指定する */
-        border-left-color:;/*（色）左枠線に色を指定する */
-        border-right-color:;/*（色）右枠線に色を指定する*/
-        background-color:;
-        text-background-color:;
-        text-border-Color:;
-    }
-    .divwraptm{
-        flex-direction:column;
-    }
-    .divleft,.divright,.divtop,.divbottom{
-        display:flex;
-        flex-direction:row; /*… 子要素の並ぶ向き*/
-        flex-wrap:wrap; /*… 子要素の折り返し*/
-        justify-content:space-around; /*… 水平方向の揃え*/
-        align-items:space-around;/* … 垂直方向の揃え*/
-        align-content:space-around; /*… 複数行にした時の揃え*/
-        flex-grow:1; /*… 子要素の伸びる比率*/
-        flex-shrink:1; /*… 子要素の縮む比率*/
-        flex-basis:auto; /*… 子要素のベースとなる幅の指定*/
-        align-self:stretch; /*… 子要素の垂直方向の揃え*/
-        background-color:;
-        text-border-Color: rgba(60, 160, 220, 0.8);
-        width:auto;
-        height:auto;
-        min-height:1%;
-        min-width:1%;
-        font-size:;
-        padding-top:0.1%;   /*（値）上の余白を指定する */
-        padding-bottom:0.1%;    /*（値）下の余白を指定する*/ 
-        padding-left:0.1%;/*（値）左の余白を指定する */
-        padding-right:0.1%;     /*（値）右の余白を指定する*/
-        margin-top:0.1%;    /*（値）上マージンを指定する */
-        margin-bottom:0.1%;  /*（値）下マージンを指定する */
-        margin-left:0.1%;    /*（値）左マージンを指定する */
-        margin-right:0.1%;    /*（値）右マージンを指定する*/
-
-    }
-    .divright{
-        justify-content:flex-end; /*… 水平方向の揃え*/
-    }
-    .divtop,.divbottom{
-        flex-direction:column; /*… 子要素の並ぶ向き*/
-    }
-    .divbottom{
-        align-items:flex-end; /*… 垂直方向の揃え*/
-    }
-    .btn,.lab,.frm{
-        font-family: 'ヒラギノ角ゴ Pro W3','Hiragino Kaku Gothic Pro','メイリオ',Meiryo,'ＭＳ Ｐゴシック','MS PGothic',sans-serif;
-        background-color: rgba(96,80,220,0.4);  /*赤rgba(231,62,1,1)オレンジrgba(255,215,0,1) 青rgba(96,80,220,1)*/
-        text-border-Color:rgba(60, 160, 220, 0.8);  /*赤rgba(231,62,1,1)オレンジrgba(255,215,0,1) 青rgba(96,80,220,1)*/
-    }
-    .inp{
-        font-family: 'ヒラギノ角ゴ Pro W3','Hiragino Kaku Gothic Pro','メイリオ',Meiryo,'ＭＳ Ｐゴシック','MS PGothic',sans-serif;
-        text-border-Color: rgba(60, 160, 220, 0.8);     /*赤rgba(231,62,1,1)オレンジrgba(255,215,0,1) 青rgba(96,80,220,1)*/
-        margin-top:0.1%;    /*（値）上マージンを指定する */
-        margin-bottom:0.1%;  /*（値）下マージンを指定する */
-        margin-left:0.1%;    /*（値）左マージンを指定する */
-        margin-right:0.1%;    /*（値）右マージンを指定する*/
-    }
-    .divmsgnor,.divmsgwra,.divmsgerr{
-        background-color: rgba(96,80,220,0.3);   /*赤 rgba(242,0,60,1)オレンジrgba(255,159,0,1) 青rgba(96,80,220,1)*/
-        max-width:990px;        
-    }
-    .divmsgwra{
-        color:rgba(96,80,220,1);    /*赤 rgba(242,0,60,1)オレンジrgba(255,159,0,1) 青rgba(96,80,220,1)*/
-
-    }
-    .divmsgerr{
-        color:rgba(231,62,1,1);    /*赤 rgba(242,0,60,1)オレンジrgba(255,159,0,1) 青rgba(96,80,220,1)*/
-
-    }
-</style>
-
-
-<script type="text/javascript" src="./hope/js/Chart.bundle.min.js"></script>
-<script type="text/javascript">
-var xmlreq ;
-var showdata;
-var currentbodynumber;
-window.onload= function(){
-    window.document.getElementById("divmsgnor").innerHTML = "";
-    window.document.getElementById("divmsgwra").innerHTML = "";
-    window.document.getElementById("divmsgerr").innerHTML = "";
-    //reqjsonfromfile("hope/json/init.json");
-};
-
-function reqjsonfromfile(filepath){
-
-    xmlreq = new XMLHttpRequest();//ここはcallback関数使えない
-    //xmlreq = createXMLHttpRequest(setjsontoobj);//ここはcallback関数使える
-    xmlreq.onreadystatechange = function() {               // XMLHttpRequest オブジェクトの状態が変化した際に呼び出されるイベントハンドラ
-        if(xmlreq.readyState == 4 && xmlreq.status == 200){   // サーバーからのレスポンスが完了し、かつ、通信が正常に終了した場合
-        	showdata = JSON.parse(xmlreq.responseText,"utf-8");
-            if(typeof(showdata) != undefined && showdata != null && showdata.length>0 ){
-                if(showdata.length>=1){
-//                    setjsontohead();
-                    setjsontobody(1);
-                }
-
-            } 
-       }else{
-           document.getElementById("divmsgnor").innerHTML = "Loading...";
-        }
-    };
-        xmlreq.open("GET",filepath,false);
-        xmlreq.send(null);
-
-}
-
-
-function getvaluefromobjarray(pobj,pindexnumber,pelempr){
-    var obj=pobj;
-    var indexnumber=pindexnumber;
-    var elempr=pelempr;
-    var indexdatacss=2;//0:タイトル名称、1:タイトル仕様　2:データ仕様 3:データスタート
-    //headか、bodyかのindexcss判定
-    //headの場合
-    if(indexnumber==0){
-        indexcss=1;
-    //dataの場合
-    }else{
-        indexcss=indexdatacss;;
-        indexnumber=indexdatacss+pindexnumber;
-    }
-
-    setvalueandcssforobject(obj[indexnumber],obj[indexcss],elempr);
-
-/*
-//再帰使用しないロジック：苦労したので、記念するために残っています。
-    if(typeof(dovar) == "undefined"){
-        dovar=false;
-    }
-    if(typeof(docss) == "undefined"){
-        docss=false;
-    }
-    if(typeof(cssarray) == "undefined"){
-        cssarray="";
-    }
-    if(typeof(idstring) == "undefined"){
-        idstring="";
-    }
-    if(typeof(idstringpre) == "undefined"){
-        idstringpre="";
-    }
-
-    //オブジェクトであるかを判定。1回だけループ
-    for(var i=0;obj instanceof Object == true && i<1;i++){
-        //配列であるかを判定
-        if(obj instanceof Array==true){
-            var keys = Object.keys(obj[indexnumber]);
-        //配列以外
-        }else{
-            var keys = Object.keys(obj);
-        }
-        //取得したキー集合ごとにループ
-        for (var m = 0; m < keys.length; m++){
-            keystring=keys[m];
-                countstring=keys.length;
-                countthis=countstring;
-                idstring=keystring;
-            //配列の場合
-            if(obj instanceof Array==true ){
-                //キー対応する値を取得
-                valuecss=obj[indexcss][keystring];
-                valuevar=obj[indexnumber][keystring];
-                //オブジェクトの場合、再取得
-                if(typeof(valuecss)=="object"){docss=true;getvaluefromobjarray(valuecss,indexnumber,elempr);docss=false;}
-                if(typeof(valuevar)=="object"){dovar=true;getvaluefromobjarray(valuevar,indexnumber,elempr);dovar=false;}
-            //配列以外、かつオブジェクトの場合
-            }else if(obj instanceof Object==true){
-                //キー対応する値を取得
-                if(docss==true){
-                    valuecss=obj[keystring];
-                    //オブジェクトの場合、再取得
-                    if(typeof(valuecss)=="object"){
-                        countstring+="."+Object.keys(valuecss).length;
-                        countthis=countstring.split(".").pop();
-                        getvaluefromobjarray(valuecss,indexnumber,elempr);}
-                }
-                if(dovar==true){
-                    valuevar=obj[keystring];
-                //オブジェクトの場合、再取得
-                    if(typeof(valuevar)=="object"){
-                        countstring+="."+Object.keys(valuevar).length;
-                        countthis=countstring.split(".").pop();
-                        getvaluefromobjarray(valuevar,indexnumber,elempr);}
-                }
-            }
-            //単純要素の場合
-            if(idstring != ""  && idstring != idstringpre && typeof(valuevar)!="object"){
-                //HTMLエレメントを設定する
-                cssarray=valuecss.split(",");
-                var elem = document.createElement(cssarray[0])
-                //css仕様設定
-                for(icss=1;icss<cssarray.length;icss++){
-                    cssarraysub=cssarray[icss].split("=");
-                    elem.setAttribute(cssarraysub[0].replace(/ /g,""),cssarraysub[1].replace(/ /g,""));
-                }
-                //値設定
-                if(cssarray[0]=="input"){
-                    elem.value= valuevar;
-                }else{
-                    elem.textContent= valuevar;
-                }
-                elempr.appendChild(elem);
-
-            }
-                idstringpre=idstring;
-                idstring="";
-        }
-    }
-*/
-}
-
-
-//オブジェクトの値とCSSを取得して、エレメントに設定する
-//para1:pobjectvalue値のオブジェクト、para2:cssのオブジェクト、para3:親エレメント
-function setvalueandcssforobject(pobjectvalue,pobjectcss,pelempr){
-var objecta = pobjectvalue;
-var objectb = pobjectcss;
-var elempr=pelempr;
-
-    // まずキーのgetする
-    var keys = Object.keys(objecta);
-
-    // キー順にオブジェクトの値を比較する
-    keys.forEach(function(key){
-        var valuea = objecta[key];
-        var valueb = objectb[key]
-        // 中身がオブジェクトの場合は再帰呼び出しを行う
-        if(typeof valuea === "object" && typeof valueb === "object"){
-             setvalueandcssforobject(valuea,valueb,elempr);
-        //中身は、オブジェクトじゃない場合
-        }else{
-                //HTMLエレメントを設定する
-                cssarray=valueb.split(",");
-                var elem = document.createElement(cssarray[0])
-                //css仕様設定
-                for(icss=1;icss<cssarray.length;icss++){
-                    cssarraysub=cssarray[icss].split("=");
-                    elem.setAttribute(cssarraysub[0].replace(/ /g,""),cssarraysub[1].replace(/ /g,""));
-                }
-                //値設定
-                if(cssarray[0]=="input"){
-                    elem.value= valuea;
-                }else{
-                    elem.textContent= valuea;
-                }
-                elempr.appendChild(elem);
-        }
-        
-    });
-
-}
-
-function setjsontohead(){
-    idstring="";
-    idstringpre="";
-    valuevar="";
-    valcss="";
-    //リストを書き換えるイメージ
-    var divhead = document.getElementById('divhead');
-    //要素をすべて消す
-    while (divhead.firstChild) divhead.removeChild(divhead.firstChild);
-
-    getvaluefromobjarray(showdata,0,divhead);
-
-/*
-      document.getElementById("id").innerText=showdata[0].id;
-      document.getElementById("name").innerText=showdata[0].name;
-      document.getElementById("exam.math").innerText=showdata[0].exam.math;
-      document.getElementById("exam.lang").innerText=showdata[0].exam.lang;
-*/
-      document.getElementById("divmsgnor").innerHTML = "jsonデータ取得完了しました。";
-      document.getElementById("divmsgnor").innerHTML += "setjsontohead実行しました。";
-    
-
-}
-
-function setjsontobody(n){
-    idstring="";
-    idstringpre="";
-    valuevar="";
-    valcss="";
-    if(n == undefined || n<1){n=1;}
-
-    if(showdata.length>n && n>0){
-    //リストを書き換えるイメージ
-    var frmmain = document.getElementById('frmman');
-    //要素をすべて消す
-    while (frmmain.firstChild) frmmain.removeChild(frmmain.firstChild);
-
-    getvaluefromobjarray(showdata,n,frmmain);
-    currentbodynumber=n;
-/*
-      document.getElementById("id1").innerText=showdata[n].id
-      document.getElementById("name1").innerText=showdata[n].name
-      document.getElementById("exam.math1").innerText=showdata[n].exam.math
-      document.getElementById("exam.lang1").innerText=showdata[n].exam.lang
-*/
-      document.getElementById("divmsgnor").innerHTML = "jsonデータ取得完了しました。";
-      document.getElementById("divmsgnor").innerHTML += "&nbsp;setjsontobody実行しました。";
-    }
-//左へボタンの表示非表示
-  if(currentbodynumber>1){
-    document.getElementById('btnpre').disabled=false;
-  }else{
-    document.getElementById('btnpre').disabled=true;
-  } 
-
-//右へボタンの表示非表示
-  if(currentbodynumber<showdata.length-3){
-    document.getElementById('btnnex').disabled=false;
-  }else{
-    document.getElementById('btnnex').disabled=true;
-  } 
-//件数表示
-(currentbodynumber>0 && document.getElementById("id1").innerHTML !="initid")?(document.getElementById("divmsgsch").innerHTML=showdata.length-3+" 件中 "+currentbodynumber+" 件目"):"";
-}
-
-function loadjson(pjson){
-
-            if(typeof(pjson) != undefined && pjson != null && pjson.length>0 ){
-                if(typeof(pjson)=="string"){
-                	showdata = JSON.Parse(pjson,"uft-8");
-                }else{        
-                	showdata = pjson;
-                }
-                if(showdata.length>=1){
-                    setjsontohead(0);
-                    setjsontobody(1);
-                }
-            } 
-
-};
-
-
-window.onload=function(){
-    createscript("hope/jsonp/init.js");
-};
-
-function createscript(jsfilename){
-    //スクリプトタグ生成
-    var sc = document.createElement("script");
-    sc.type = 'application/javascript';
-    //アクセス先を指定
-    sc.src = jsfilename;
-    //生成したスクリプトタグを追加、実行
-    var parent = document.getElementsByTagName("script")[0];
-    parent.parentNode.insertBefore(sc,parent);
-
-}
-
-function tosubmit(obj){
-var formofmain= document.getElementById("frmman");
-	if(obj.id=="btnpotsch"){
-	  formofmain.method="POST";
-	  formofmain.action="pstsch";
-	}else if(obj.id=="btnpstint"){
-	  formofmain.method="POST";
-	  formofmain.action="pstint";
-	}else if(obj.id=="btnpstupd"){
-	  formofmain.method="POST";
-	  formofmain.action="pstupd";
-	}else if(obj.id=="btnpstdel"){
-	  formofmain.method="POST";
-	  formofmain.action="pstdel";
-	}
-    formofmain.submit();
-}
-</script>
-
-
-</head>
-<body >
-<div id="divmsgnor" class="divmsgnor"></div>
-<div id="divmsgwra" class="divmsgwra"></div>
-<div id="divmsgerr" class="divmsgerr"></div>
-<div class="divwraptm">
-<div class="divright">
-  <input type="button" id="btnpre" class="btn"  onclick="setjsontobody(currentbodynumber-1)" value="<">
-  <input type="button" id="btnsjn" class="btn" value="全件取得" onclick=reqjsonfromfile("hope/json/init.json")>
-  <input type="button" id="btnpstsch" class="btn"  onclick="tosubmit(this)" value="検索">
-  <input type="button" id="btnpstint" class="btn"  onclick="tosubmit(this)" value="登録">
-  <input type="button" id="btnpstupd" class="btn"  onclick="tosubmit(this)" value="更新">
-  <input type="button" id="btnpstdel" class="btn"  onclick="tosubmit(this)" value="削除">
-  <input type="button" id="btnnex" class="btn"  onclick="setjsontobody(currentbodynumber+1)" value=">">
-</div>
-
-</div>
-
-<br>
-<div class="divwraptm">
-<div id="divmsgsch" class="divright">こちだ</div>
-</div>
-<div  class="divwraplr">
-
-    <div class="divleft">
-        <div id="divhead" class="divtop">
-<!--
-         <label id="id" for="id1" name="id" readonly=true  class="lab" >label1</label>
-         <label id="name" for="name1" name="name" readonly="true"  class="lab" >label2</label>
-         <label id="exam.math" for="exam.math1" name="exam.math" readonly="readonly"  class="lab">label3</label>
-         <label id="exam.lang" for="exam.lang1" name="exam.lang" readonly="readonly"  class="lab">label4</label>
--->
-
-        </div>
-    </div>
-    <div id="divbody" class="divright">
-        <form id="frmman" name="mainform" onsubmit="return false" class="divtop">
-<!--
-          <label id="id1" name="id"  class="lab">label1</label>
-          <input type="text" id="name1" name="name" class="inp">
-          <input type="text" id="exam.math1" name="exam.math" class="inp">
-          <input type="text" id="exam.lang1" name="exam.lang" class="inp">
--->
-
-        </form>
-    </div>
- </div>
-
-
-        <br>
-        <br>
-        <input type='button' id='btnupl' name='btnupl' value="参照" class='btn'>
-        <label id='labupl' for='btnup1' name='labupl' readonly=true class='lab' >アップロード</label>
-        <br>
-        <br>
-        <input type='button' id='btndow' name='btndow' value="こちらからダウンロード" class='btn'>
-        <label id='labdow' for='btndow' name='labdow'  readonly=true class='lab'>ダウンロード</label>
-
-
-
-<BR>
-<div class="divwraptm">
-  <br>
-    <div  class="divright">
-          <input type="button" id="btnlef" onclick="loadCharts(3)" value="<<左ヘ" class="btn">
-          <input type="button" id="btnsho" onclick="loadCharts(1)" value="期間縮小" class="btn">
-          <input type="button" id="btnlon" onclick="loadCharts(2)" value="期間拡大" class="btn">
-          <input type="button" id="btnrig" onclick="loadCharts(4)" value="右へ>>" class="btn">
-     </div>
-    <div class="divbottop">
-         <canvas id="canch1"></canvas>
-    </div>
-</div>
-<script>
-var interval=1;
-var showcount=12;
-var flagofperiod=0;
-var endindex;
-var mychart;
-//決める間隔pintervalで配列parrayの値を取得する,結果をretarrayを返す
-function getarray(parray,pinterval,endindex){
-  var retarray=new Array();;
-  var retindex=0;
-  for(i=endindex-showcount*pinterval+pinterval;retindex<showcount && i<parray.length;i=i+pinterval){
-    if(i<0){continue;}
-    retarray[retindex]=parray[i];
-    retindex++;
-  }
-  return retarray;
-}
-
-// グラフ化するデータ系列のサンプル
-const sampleData = {
-  labels: ["201601", "201602", "201603", "201604", "201605", "201606", "201607", "201608", "201609", "201610", "201611", "201612","201701", "201702", "201703", "201704", "201705", "201706", "201707", "201708", "201709", "201710", "201711", "201712","201801", "201802", "201803", "201804", "201805", "201806", "201807", "201808", "201809", "201810", "201811", "201812","201901", "201902", "201903", "201904", "201905", "201906", "201907", "201908", "201909", "201910", "201911", "201912"],
-  sample1: [1.9, 2.32, 3.52, 4.79, 5.37, 6.28, 7.92, 8.44, 9.58, 10.01, 11.71, 12.25,1.9, 2.32, 3.52, 4.79, 5.37, 6.28, 7.92, 8.44, 9.58, 10.01, 11.71, 12.25,1.9, 2.32, 3.52, 4.79, 5.37, 6.28, 7.92, 8.44, 9.58, 10.01, 11.71, 12.25,1.9, 2.32, 3.52, 4.79, 5.37, 6.28, 7.92, 8.44, 9.58, 10.01, 11.71, 12.25]
-};
-
+ <!DOCTYPE html>
+ <head>
+ <meta charset="utf-8">
+ <title>検索・登録・更新・削除のテスト</title>
  
-
-// グラフ作成の手順を定義
-
-const loadCharts = function (flagofperiod) {
-  var sizeofarray=sampleData.sample1.length;
-  var redo=false;
-  if(endindex==undefined || endindex==null){endindex=sizeofarray-1;}
-//倍縮小
-  if(flagofperiod==1){
-    if(interval>=2 && endindex/(interval/2)>=showcount){interval=interval/2;redo=true;}
-//倍拡大
-  }else if(flagofperiod==2){
-    if(endindex/(interval*2)>=showcount){interval=interval*2;redo=true;}
-  }//左へ
-  else if(flagofperiod==3){
-    if(endindex>(showcount-1)*interval){endindex=Math.max(endindex-(showcount-1)*interval,(showcount-1)*interval);redo=true;}
-  //右へ
-  }else if(flagofperiod==4){
-    if(endindex<sizeofarray-1){endindex=Math.min(endindex+(showcount-1)*interval,sizeofarray-1);redo=true;}
-  }else if(flagofperiod==0){
-    interval=1;redo=true;
-  } 
-
-//縮小ボタンの表示非表示
-  if(interval>1 && endindex/(interval/2)>=showcount){
-    document.getElementById('btnsho').disabled=false;
-  }else{
-    document.getElementById('btnsho').disabled=true;
-  } 
-
-//拡大ボタンの表示非表示
-  if(endindex/(interval*2)>=showcount){
-    document.getElementById('btnlon').disabled=false;
-  }else{
-    document.getElementById('btnlon').disabled=true;
-  } 
-
-//左へボタンの表示非表示
-  if(endindex>(showcount-1)*interval){
-    document.getElementById('btnlef').disabled=false;
-  }else{
-    document.getElementById('btnlef').disabled=true;
-  } 
-
-//右へボタンの表示非表示
-  if(endindex<sizeofarray-1){
-    document.getElementById('btnrig').disabled=false;
-  }else{
-    document.getElementById('btnrig').disabled=true;
-  } 
-
-    if(redo==true){
-      var uselabels=getarray(sampleData.labels,interval,endindex);
-      var usesample1=getarray(sampleData.sample1,interval,endindex);
-      const chartDataSet = {
-        type: 'line',
-        data: {
-          labels: uselabels,
-          datasets: [{
-            label: 'マルチグロバールファンド損益グラフ',
-            data: usesample1,
-            backgroundColor: 'rgba(60, 160, 220, 0.3)',
-            borderColor: 'rgba(60, 160, 220, 0.8)'
-          }]
-       }
-        ,
-        options: {}
-      };
-      if(this.mychart != undefined){this.mychart.destroy();}
-      const ctx = document.getElementById('canch1');
-      this.mychart=new Chart(ctx, chartDataSet);
-      //this.mychart.update();
-    }
-};
-
-
-// グラフ作成
-loadCharts(flagofperiod);
-</script>
-</body>
-</html>
+ <style>
+     .divwraplr,.divwraptm{
+         display:flex;
+         flex-direction:row; /*… 子要素の並ぶ向き*/
+         flex-wrap:wrap; /*… 子要素の折り返し*/
+         justify-content:flex-start; /*… 水平方向の揃え*/
+         align-items:stretch; /*… 垂直方向の揃え*/
+         align-content: space-around; /*… 複数行にした時の揃え*/
+         flex-grow:1; /*… 子要素の伸びる比率*/
+         flex-shrink:1; /*… 子要素の縮む比率*/
+         flex-basis:auto; /*… 子要素のベースとなる幅の指定*/
+         align-self:stretch; /*… 子要素の垂直方向の揃え*/
+         width:31%;
+         height:auto;
+         min-height:1%;
+         min-width:1%;
+         max-width:990px;
+         font-family: 'ＭＳ ゴシック','sans-serif','BatangChe','DotumChe','GlimChe','Terminal';
+         font-size:;
+         padding-top:0.1%;   /*（値）上の余白を指定する */
+         padding-bottom:0.1%;    /*（値）下の余白を指定する*/ 
+         padding-left:0.1%;/*（値）左の余白を指定する */
+         padding-right:0.1%;     /*（値）右の余白を指定する*/
+         margin-top:0.1%;    /*（値）上マージンを指定する */
+         margin-bottom:0.1%;  /*（値）下マージンを指定する */
+         margin-left:0.1%;    /*（値）左マージンを指定する */
+         margin-right:0.1%;    /*（値）右マージンを指定する*/
+         border-top-width:;/*（値）上枠線の太さを指定する */
+         border-bottom-width:;/*（値）下枠線の太さを指定する */
+         border-left-width:;/*（値）左枠線の太さを指定する */
+         border-right-width:;/*（値）右枠線の太さを指定する*/
+         border-top-style:;/*（スタイル）上枠線にスタイルを指定する none：枠線なし/solid：実線/double：二重線/dotted：点線*/
+         border-bottom-style:;/*（スタイル）下枠線にスタイルを指定する none：枠線なし/solid：実線/double：二重線/dotted：点線*/
+         border-left-style:;/*（スタイル）左枠線にスタイルを指定する none：枠線なし/solid：実線/double：二重線/dotted：点線*/
+         border-right-style:;/*（スタイル）右枠線にスタイルを指定するnone：枠線なし/solid：実線/double：二重線/dotted：点線*/
+         border-top-color:;/*（色）上枠線に色を指定する */
+         border-bottom-color:;/*（色）下枠線に色を指定する */
+         border-left-color:;/*（色）左枠線に色を指定する */
+         border-right-color:;/*（色）右枠線に色を指定する*/
+         background-color:;
+         text-background-color:;
+         text-border-Color:;
+     }
+     .divwraptm{
+         flex-direction:column;
+     }
+     .divleft,.divright,.divtop,.divbottom{
+         display:flex;
+         flex-direction:row; /*… 子要素の並ぶ向き*/
+         flex-wrap:wrap; /*… 子要素の折り返し*/
+         justify-content:space-around; /*… 水平方向の揃え*/
+         align-items:space-around;/* … 垂直方向の揃え*/
+         align-content:space-around; /*… 複数行にした時の揃え*/
+         flex-grow:1; /*… 子要素の伸びる比率*/
+         flex-shrink:1; /*… 子要素の縮む比率*/
+         flex-basis:auto; /*… 子要素のベースとなる幅の指定*/
+         align-self:stretch; /*… 子要素の垂直方向の揃え*/
+         background-color:;
+         text-border-Color: rgba(60, 160, 220, 0.8);
+         width:auto;
+         height:auto;
+         min-height:1%;
+         min-width:1%;
+         font-size:;
+         padding-top:0.1%;   /*（値）上の余白を指定する */
+         padding-bottom:0.1%;    /*（値）下の余白を指定する*/ 
+         padding-left:0.1%;/*（値）左の余白を指定する */
+         padding-right:0.1%;     /*（値）右の余白を指定する*/
+         margin-top:0.1%;    /*（値）上マージンを指定する */
+         margin-bottom:0.1%;  /*（値）下マージンを指定する */
+         margin-left:0.1%;    /*（値）左マージンを指定する */
+         margin-right:0.1%;    /*（値）右マージンを指定する*/
+ 
+     }
+     .divright{
+         justify-content:flex-end; /*… 水平方向の揃え*/
+     }
+     .divtop,.divbottom{
+         flex-direction:column; /*… 子要素の並ぶ向き*/
+     }
+     .divbottom{
+         align-items:flex-end; /*… 垂直方向の揃え*/
+     }
+     .btn,.lab,.frm{
+         font-family: 'ヒラギノ角ゴ Pro W3','Hiragino Kaku Gothic Pro','メイリオ',Meiryo,'ＭＳ Ｐゴシック','MS PGothic',sans-serif;
+         background-color: rgba(96,80,220,0.4);  /*赤rgba(231,62,1,1)オレンジrgba(255,215,0,1) 青rgba(96,80,220,1)*/
+         text-border-Color:rgba(60, 160, 220, 0.8);  /*赤rgba(231,62,1,1)オレンジrgba(255,215,0,1) 青rgba(96,80,220,1)*/
+     }
+     .inp{
+         font-family: 'ヒラギノ角ゴ Pro W3','Hiragino Kaku Gothic Pro','メイリオ',Meiryo,'ＭＳ Ｐゴシック','MS PGothic',sans-serif;
+         text-border-Color: rgba(60, 160, 220, 0.8);     /*赤rgba(231,62,1,1)オレンジrgba(255,215,0,1) 青rgba(96,80,220,1)*/
+         margin-top:0.1%;    /*（値）上マージンを指定する */
+         margin-bottom:0.1%;  /*（値）下マージンを指定する */
+         margin-left:0.1%;    /*（値）左マージンを指定する */
+         margin-right:0.1%;    /*（値）右マージンを指定する*/
+     }
+     .divmsgnor,.divmsgwra,.divmsgerr{
+         background-color: rgba(96,80,220,0.3);   /*赤 rgba(242,0,60,1)オレンジrgba(255,159,0,1) 青rgba(96,80,220,1)*/
+         max-width:990px;        
+     }
+     .divmsgwra{
+         color:rgba(96,80,220,1);    /*赤 rgba(242,0,60,1)オレンジrgba(255,159,0,1) 青rgba(96,80,220,1)*/
+ 
+     }
+     .divmsgerr{
+         color:rgba(231,62,1,1);    /*赤 rgba(242,0,60,1)オレンジrgba(255,159,0,1) 青rgba(96,80,220,1)*/
+ 
+     }
+ </style>
+ 
+ 
+ <script type="text/javascript" src="./hope/js/Chart.bundle.min.js"></script>
+ <script type="text/javascript">
+ var xmlreq ;
+ var showdata;
+ var currentbodynumber;
+ window.onload= function(){
+     window.document.getElementById("divmsgnor").innerHTML = "";
+     window.document.getElementById("divmsgwra").innerHTML = "";
+     window.document.getElementById("divmsgerr").innerHTML = "";
+     //reqjsonfromfile("hope/json/init.json");
+ };
+ 
+ function reqjsonfromfile(filepath){
+ 
+     xmlreq = new XMLHttpRequest();//ここはcallback関数使えない
+     //xmlreq = createXMLHttpRequest(setjsontoobj);//ここはcallback関数使える
+     xmlreq.onreadystatechange = function() {               // XMLHttpRequest オブジェクトの状態が変化した際に呼び出されるイベントハンドラ
+         if(xmlreq.readyState == 4 && xmlreq.status == 200){   // サーバーからのレスポンスが完了し、かつ、通信が正常に終了した場合
+         	showdata = JSON.parse(xmlreq.responseText,"utf-8");
+             if(typeof(showdata) != undefined && showdata != null && showdata.length>0 ){
+                 if(showdata.length>=1){
+ //                    setjsontohead();
+                     setjsontobody(1);
+                 }
+ 
+             } 
+        }else{
+            document.getElementById("divmsgnor").innerHTML = "Loading...";
+         }
+     };
+         xmlreq.open("GET",filepath,false);
+         xmlreq.send(null);
+ 
+ }
+ 
+ 
+ function getvaluefromobjarray(pobj,pindexnumber,pelempr){
+     var obj=pobj;
+     var indexnumber=pindexnumber;
+     var elempr=pelempr;
+     var indexdatacss=2;//0:タイトル名称、1:タイトル仕様　2:データ仕様 3:データスタート
+     //headか、bodyかのindexcss判定
+     //headの場合
+     if(indexnumber==0){
+         indexcss=1;
+     //dataの場合
+     }else{
+         indexcss=indexdatacss;;
+         indexnumber=indexdatacss+pindexnumber;
+     }
+ 
+     setvalueandcssforobject(obj[indexnumber],obj[indexcss],elempr);
+ 
+ /*
+ //再帰使用しないロジック：苦労したので、記念するために残っています。
+     if(typeof(dovar) == "undefined"){
+         dovar=false;
+     }
+     if(typeof(docss) == "undefined"){
+         docss=false;
+     }
+     if(typeof(cssarray) == "undefined"){
+         cssarray="";
+     }
+     if(typeof(idstring) == "undefined"){
+         idstring="";
+     }
+     if(typeof(idstringpre) == "undefined"){
+         idstringpre="";
+     }
+ 
+     //オブジェクトであるかを判定。1回だけループ
+     for(var i=0;obj instanceof Object == true && i<1;i++){
+         //配列であるかを判定
+         if(obj instanceof Array==true){
+             var keys = Object.keys(obj[indexnumber]);
+         //配列以外
+         }else{
+             var keys = Object.keys(obj);
+         }
+         //取得したキー集合ごとにループ
+         for (var m = 0; m < keys.length; m++){
+             keystring=keys[m];
+                 countstring=keys.length;
+                 countthis=countstring;
+                 idstring=keystring;
+             //配列の場合
+             if(obj instanceof Array==true ){
+                 //キー対応する値を取得
+                 valuecss=obj[indexcss][keystring];
+                 valuevar=obj[indexnumber][keystring];
+                 //オブジェクトの場合、再取得
+                 if(typeof(valuecss)=="object"){docss=true;getvaluefromobjarray(valuecss,indexnumber,elempr);docss=false;}
+                 if(typeof(valuevar)=="object"){dovar=true;getvaluefromobjarray(valuevar,indexnumber,elempr);dovar=false;}
+             //配列以外、かつオブジェクトの場合
+             }else if(obj instanceof Object==true){
+                 //キー対応する値を取得
+                 if(docss==true){
+                     valuecss=obj[keystring];
+                     //オブジェクトの場合、再取得
+                     if(typeof(valuecss)=="object"){
+                         countstring+="."+Object.keys(valuecss).length;
+                         countthis=countstring.split(".").pop();
+                         getvaluefromobjarray(valuecss,indexnumber,elempr);}
+                 }
+                 if(dovar==true){
+                     valuevar=obj[keystring];
+                 //オブジェクトの場合、再取得
+                     if(typeof(valuevar)=="object"){
+                         countstring+="."+Object.keys(valuevar).length;
+                         countthis=countstring.split(".").pop();
+                         getvaluefromobjarray(valuevar,indexnumber,elempr);}
+                 }
+             }
+             //単純要素の場合
+             if(idstring != ""  && idstring != idstringpre && typeof(valuevar)!="object"){
+                 //HTMLエレメントを設定する
+                 cssarray=valuecss.split(",");
+                 var elem = document.createElement(cssarray[0])
+                 //css仕様設定
+                 for(icss=1;icss<cssarray.length;icss++){
+                     cssarraysub=cssarray[icss].split("=");
+                     elem.setAttribute(cssarraysub[0].replace(/ /g,""),cssarraysub[1].replace(/ /g,""));
+                 }
+                 //値設定
+                 if(cssarray[0]=="input"){
+                     elem.value= valuevar;
+                 }else{
+                     elem.textContent= valuevar;
+                 }
+                 elempr.appendChild(elem);
+ 
+             }
+                 idstringpre=idstring;
+                 idstring="";
+         }
+     }
+ */
+ }
+ 
+ 
+ //オブジェクトの値とCSSを取得して、エレメントに設定する
+ //para1:pobjectvalue値のオブジェクト、para2:cssのオブジェクト、para3:親エレメント
+ function setvalueandcssforobject(pobjectvalue,pobjectcss,pelempr){
+ var objecta = pobjectvalue;
+ var objectb = pobjectcss;
+ var elempr=pelempr;
+ 
+     // まずキーのgetする
+     var keys = Object.keys(objecta);
+ 
+     // キー順にオブジェクトの値を比較する
+     keys.forEach(function(key){
+         var valuea = objecta[key];
+         var valueb = objectb[key]
+         // 中身がオブジェクトの場合は再帰呼び出しを行う
+         if(typeof valuea === "object" && typeof valueb === "object"){
+              setvalueandcssforobject(valuea,valueb,elempr);
+         //中身は、オブジェクトじゃない場合
+         }else{
+                 //HTMLエレメントを設定する
+                 cssarray=valueb.split(",");
+                 var elem = document.createElement(cssarray[0])
+                 //css仕様設定
+                 for(icss=1;icss<cssarray.length;icss++){
+                     cssarraysub=cssarray[icss].split("=");
+                     elem.setAttribute(cssarraysub[0].replace(/ /g,""),cssarraysub[1].replace(/ /g,""));
+                 }
+                 //値設定
+                 if(cssarray[0]=="input"){
+                     elem.value= valuea;
+                 }else{
+                     elem.textContent= valuea;
+                 }
+                 elempr.appendChild(elem);
+         }
+         
+     });
+ 
+ }
+ 
+ function setjsontohead(){
+     idstring="";
+     idstringpre="";
+     valuevar="";
+     valcss="";
+     //リストを書き換えるイメージ
+     var divhead = document.getElementById('divhead');
+     //要素をすべて消す
+     while (divhead.firstChild) divhead.removeChild(divhead.firstChild);
+ 
+     getvaluefromobjarray(showdata,0,divhead);
+ 
+ /*
+       document.getElementById("id").innerText=showdata[0].id;
+       document.getElementById("name").innerText=showdata[0].name;
+       document.getElementById("exam.math").innerText=showdata[0].exam.math;
+       document.getElementById("exam.lang").innerText=showdata[0].exam.lang;
+ */
+       document.getElementById("divmsgnor").innerHTML = "jsonデータ取得完了しました。";
+       document.getElementById("divmsgnor").innerHTML += "setjsontohead実行しました。";
+     
+ 
+ }
+ 
+ function setjsontobody(n){
+     idstring="";
+     idstringpre="";
+     valuevar="";
+     valcss="";
+     if(n == undefined || n<1){n=1;}
+ 
+     if(showdata.length>n && n>0){
+     //リストを書き換えるイメージ
+     var frmmain = document.getElementById('frmman');
+     //要素をすべて消す
+     while (frmmain.firstChild) frmmain.removeChild(frmmain.firstChild);
+ 
+     getvaluefromobjarray(showdata,n,frmmain);
+     currentbodynumber=n;
+ /*
+       document.getElementById("id1").innerText=showdata[n].id
+       document.getElementById("name1").innerText=showdata[n].name
+       document.getElementById("exam.math1").innerText=showdata[n].exam.math
+       document.getElementById("exam.lang1").innerText=showdata[n].exam.lang
+ */
+       document.getElementById("divmsgnor").innerHTML = "jsonデータ取得完了しました。";
+       document.getElementById("divmsgnor").innerHTML += "&nbsp;setjsontobody実行しました。";
+     }
+ //左へボタンの表示非表示
+   if(currentbodynumber>1){
+     document.getElementById('btnpre').disabled=false;
+   }else{
+     document.getElementById('btnpre').disabled=true;
+   } 
+ 
+ //右へボタンの表示非表示
+   if(currentbodynumber<showdata.length-3){
+     document.getElementById('btnnex').disabled=false;
+   }else{
+     document.getElementById('btnnex').disabled=true;
+   } 
+ //件数表示
+ (currentbodynumber>0 && document.getElementById("id1").innerHTML !="initid")?(document.getElementById("divmsgsch").innerHTML=showdata.length-3+" 件中 "+currentbodynumber+" 件目"):"";
+ }
+ 
+ function loadjson(pjson){
+ 
+             if(typeof(pjson) != undefined && pjson != null && pjson.length>0 ){
+                 if(typeof(pjson)=="string"){
+                 	showdata = JSON.Parse(pjson,"uft-8");
+                 }else{        
+                 	showdata = pjson;
+                 }
+                 if(showdata.length>=1){
+                     setjsontohead(0);
+                     setjsontobody(1);
+                 }
+             } 
+ 
+ };
+ 
+ 
+ window.onload=function(){
+     createscript("hope/jsonp/init.js");
+ };
+ 
+ function createscript(jsfilename){
+     //スクリプトタグ生成
+     var sc = document.createElement("script");
+     sc.type = 'application/javascript';
+     //アクセス先を指定
+     sc.src = jsfilename;
+     //生成したスクリプトタグを追加、実行
+     var parent = document.getElementsByTagName("script")[0];
+     parent.parentNode.insertBefore(sc,parent);
+ 
+ }
+ 
+ function tosubmit(obj){
+ var formofmain= document.getElementById("frmman");
+ 	if(obj.id=="btnpotsch"){
+ 	  formofmain.method="POST";
+ 	  formofmain.action="pstsch";
+ 	}else if(obj.id=="btnpstint"){
+ 	  formofmain.method="POST";
+ 	  formofmain.action="pstint";
+ 	}else if(obj.id=="btnpstupd"){
+ 	  formofmain.method="POST";
+ 	  formofmain.action="pstupd";
+ 	}else if(obj.id=="btnpstdel"){
+ 	  formofmain.method="POST";
+ 	  formofmain.action="pstdel";
+ 	}
+     formofmain.submit();
+ }
+ </script>
+ 
+ 
+ </head>
+ <body >
+ <div id="divmsgnor" class="divmsgnor"></div>
+ <div id="divmsgwra" class="divmsgwra"></div>
+ <div id="divmsgerr" class="divmsgerr"></div>
+ <div class="divwraptm">
+ <div class="divright">
+   <input type="button" id="btnpre" class="btn"  onclick="setjsontobody(currentbodynumber-1)" value="<">
+   <input type="button" id="btnsjn" class="btn" value="全件取得" onclick=reqjsonfromfile("hope/json/init.json")>
+   <input type="button" id="btnpstsch" class="btn"  onclick="tosubmit(this)" value="検索">
+   <input type="button" id="btnpstint" class="btn"  onclick="tosubmit(this)" value="登録">
+   <input type="button" id="btnpstupd" class="btn"  onclick="tosubmit(this)" value="更新">
+   <input type="button" id="btnpstdel" class="btn"  onclick="tosubmit(this)" value="削除">
+   <input type="button" id="btnnex" class="btn"  onclick="setjsontobody(currentbodynumber+1)" value=">">
+ </div>
+ 
+ </div>
+ 
+ <br>
+ <div class="divwraptm">
+ <div id="divmsgsch" class="divright">こちだ</div>
+ </div>
+ <div  class="divwraplr">
+ 
+     <div class="divleft">
+         <div id="divhead" class="divtop">
+ <!--
+          <label id="id" for="id1" name="id" readonly=true  class="lab" >label1</label>
+          <label id="name" for="name1" name="name" readonly="true"  class="lab" >label2</label>
+          <label id="exam.math" for="exam.math1" name="exam.math" readonly="readonly"  class="lab">label3</label>
+          <label id="exam.lang" for="exam.lang1" name="exam.lang" readonly="readonly"  class="lab">label4</label>
+ -->
+ 
+         </div>
+     </div>
+     <div id="divbody" class="divright">
+         <form id="frmman" name="mainform" onsubmit="return false" class="divtop">
+ <!--
+           <label id="id1" name="id"  class="lab">label1</label>
+           <input type="text" id="name1" name="name" class="inp">
+           <input type="text" id="exam.math1" name="exam.math" class="inp">
+           <input type="text" id="exam.lang1" name="exam.lang" class="inp">
+ -->
+ 
+         </form>
+     </div>
+  </div>
+ 
+ 
+         <br>
+         <br>
+         <input type='button' id='btnupl' name='btnupl' value="参照" class='btn'>
+         <label id='labupl' for='btnup1' name='labupl' readonly=true class='lab' >アップロード</label>
+         <br>
+         <br>
+         <input type='button' id='btndow' name='btndow' value="こちらからダウンロード" class='btn'>
+         <label id='labdow' for='btndow' name='labdow'  readonly=true class='lab'>ダウンロード</label>
+ 
+ 
+ 
+ <BR>
+ <div class="divwraptm">
+   <br>
+     <div  class="divright">
+           <input type="button" id="btnlef" onclick="loadCharts(3)" value="<<左ヘ" class="btn">
+           <input type="button" id="btnsho" onclick="loadCharts(1)" value="期間縮小" class="btn">
+           <input type="button" id="btnlon" onclick="loadCharts(2)" value="期間拡大" class="btn">
+           <input type="button" id="btnrig" onclick="loadCharts(4)" value="右へ>>" class="btn">
+      </div>
+     <div class="divbottop">
+          <canvas id="canch1"></canvas>
+     </div>
+ </div>
+ <script>
+ var interval=1;
+ var showcount=12;
+ var flagofperiod=0;
+ var endindex;
+ var mychart;
+ //決める間隔pintervalで配列parrayの値を取得する,結果をretarrayを返す
+ function getarray(parray,pinterval,endindex){
+   var retarray=new Array();;
+   var retindex=0;
+   for(i=endindex-showcount*pinterval+pinterval;retindex<showcount && i<parray.length;i=i+pinterval){
+     if(i<0){continue;}
+     retarray[retindex]=parray[i];
+     retindex++;
+   }
+   return retarray;
+ }
+ 
+ // グラフ化するデータ系列のサンプル
+ const sampleData = {
+   labels: ["201601", "201602", "201603", "201604", "201605", "201606", "201607", "201608", "201609", "201610", "201611", "201612","201701", "201702", "201703", "201704", "201705", "201706", "201707", "201708", "201709", "201710", "201711", "201712","201801", "201802", "201803", "201804", "201805", "201806", "201807", "201808", "201809", "201810", "201811", "201812","201901", "201902", "201903", "201904", "201905", "201906", "201907", "201908", "201909", "201910", "201911", "201912"],
+   sample1: [1.9, 2.32, 3.52, 4.79, 5.37, 6.28, 7.92, 8.44, 9.58, 10.01, 11.71, 12.25,1.9, 2.32, 3.52, 4.79, 5.37, 6.28, 7.92, 8.44, 9.58, 10.01, 11.71, 12.25,1.9, 2.32, 3.52, 4.79, 5.37, 6.28, 7.92, 8.44, 9.58, 10.01, 11.71, 12.25,1.9, 2.32, 3.52, 4.79, 5.37, 6.28, 7.92, 8.44, 9.58, 10.01, 11.71, 12.25]
+ };
+ 
+  
+ 
+ // グラフ作成の手順を定義
+ 
+ const loadCharts = function (flagofperiod) {
+   var sizeofarray=sampleData.sample1.length;
+   var redo=false;
+   if(endindex==undefined || endindex==null){endindex=sizeofarray-1;}
+ //倍縮小
+   if(flagofperiod==1){
+     if(interval>=2 && endindex/(interval/2)>=showcount){interval=interval/2;redo=true;}
+ //倍拡大
+   }else if(flagofperiod==2){
+     if(endindex/(interval*2)>=showcount){interval=interval*2;redo=true;}
+   }//左へ
+   else if(flagofperiod==3){
+     if(endindex>(showcount-1)*interval){endindex=Math.max(endindex-(showcount-1)*interval,(showcount-1)*interval);redo=true;}
+   //右へ
+   }else if(flagofperiod==4){
+     if(endindex<sizeofarray-1){endindex=Math.min(endindex+(showcount-1)*interval,sizeofarray-1);redo=true;}
+   }else if(flagofperiod==0){
+     interval=1;redo=true;
+   } 
+ 
+ //縮小ボタンの表示非表示
+   if(interval>1 && endindex/(interval/2)>=showcount){
+     document.getElementById('btnsho').disabled=false;
+   }else{
+     document.getElementById('btnsho').disabled=true;
+   } 
+ 
+ //拡大ボタンの表示非表示
+   if(endindex/(interval*2)>=showcount){
+     document.getElementById('btnlon').disabled=false;
+   }else{
+     document.getElementById('btnlon').disabled=true;
+   } 
+ 
+ //左へボタンの表示非表示
+   if(endindex>(showcount-1)*interval){
+     document.getElementById('btnlef').disabled=false;
+   }else{
+     document.getElementById('btnlef').disabled=true;
+   } 
+ 
+ //右へボタンの表示非表示
+   if(endindex<sizeofarray-1){
+     document.getElementById('btnrig').disabled=false;
+   }else{
+     document.getElementById('btnrig').disabled=true;
+   } 
+ 
+     if(redo==true){
+       var uselabels=getarray(sampleData.labels,interval,endindex);
+       var usesample1=getarray(sampleData.sample1,interval,endindex);
+       const chartDataSet = {
+         type: 'line',
+         data: {
+           labels: uselabels,
+           datasets: [{
+             label: 'マルチグロバールファンド損益グラフ',
+             data: usesample1,
+             backgroundColor: 'rgba(60, 160, 220, 0.3)',
+             borderColor: 'rgba(60, 160, 220, 0.8)'
+           }]
+        }
+         ,
+         options: {}
+       };
+       if(this.mychart != undefined){this.mychart.destroy();}
+       const ctx = document.getElementById('canch1');
+       this.mychart=new Chart(ctx, chartDataSet);
+       //this.mychart.update();
+     }
+ };
+ 
+ 
+ // グラフ作成
+ loadCharts(flagofperiod);
+ </script>
+ </body>
+ </html>
