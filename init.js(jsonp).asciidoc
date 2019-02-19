@@ -1,4 +1,4 @@
-loadjson(</br>
+loadjson(\n
 [
   {
     "id": "ユーザID",
