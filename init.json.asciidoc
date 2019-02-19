@@ -1,71 +1,88 @@
-[
-  {
-    "id": "ユーザID",
-    "name": "姓名",
-    "exam": {
-      "math": "算数",
-      "lang": "国語"
-    },
-    "grade": "評価等級"
-  }
-,
-  {
-    "id":"label, id=id, for=id1, name=id,readonly=true,class=lab",
-    "name":"label,id=name,for=name1,name=name,readonly=true,class=lab",
-    "exam": {
-      "math":"label,id=math,for=math1,name=math,readonly=readonly,class=lab",
-      "lang":"label,id=lang,for=lang1,name=lang,readonly=readonly,class=lab"
-    },
-    "grade":"label,id=grade,for=grade1,name=grade,readonly=readonly,class=lab"
-  }
-,
-  {
-    "id": "label,id=id1, name=id1,class=lab",
-    "name": "input, type=text, id=name1, name=name1,class=inp",
-    "exam": {
-      "math": "input, type=text,id=math1,name=math1,class=inp",
-      "lang": "input, type=text,id=lang1,name=lang1,class=inp"
-    },
-    "grade": "input,type=text,id=grade1,name=grade1,class=inp"
-  }
-,
-  {
-    "id": 10001,
-    "name": "taro",
-    "exam": {
-      "math": 100,
-      "lang": 100
-    },
-    "grade": "a"
-  }
-,
-  {
-    "id": 10002,
-    "name": "neko",
-    "exam": {
-      "math": 94,
-      "lang": 94
-    },
-    "grade": "b"
-  }
-,
-  {
-    "id": 10003,
-    "name": "wanwan",
-    "exam": {
-      "math": 89,
-      "lang": 90
-    },
-    "grade": "c"
-  }
-,
-  {
-    "id": 10004,
-    "name": "hamu",
-    "exam": {
-      "math": 78,
-      "lang": 75
-    },
-    "grade": "d"
-  }
-]
+ [
+   {
+     "id": "ユーザID",
+     "name": "姓名",
+     "exam": {
+       "math": "算数",
+       "lang": "国語"
+     },
+     "grade": "評価等級"
+   }
+ ,
+   {
+     "id":"label, id=id, for=id1, name=id,readonly=true,class=lab",
+     "name":"label,id=name,for=name1,name=name,readonly=true,class=lab",
+     "exam": {
+       "math":"label,id=math,for=math1,name=math,readonly=readonly,class=lab",
+       "lang":"label,id=lang,for=lang1,name=lang,readonly=readonly,class=lab"
+     },
+     "grade":"label,id=grade,for=grade1,name=grade,readonly=readonly,class=lab",
+     "shorik":"hidden,id=shorik,name=shorik"
+   }
+ ,
+   {
+     "id": "label,id=id1, name=id1,class=lab",
+     "name": "input, type=text, id=name1, name=name1,class=inp",
+     "exam": {
+       "math": "input, type=text,id=math1,name=math1,class=inp",
+       "lang": "input, type=text,id=lang1,name=lang1,class=inp"
+     },
+     "grade": "input,type=text,id=grade1,name=grade1,class=inp",
+     "shorik":"hidden,id=shorik1,name=shorik1"
+   }
+ ,
+   {
+     "id": "100001",
+     "name": "tora",
+     "exam": {
+       "math": 50,
+       "lang": 55
+     },
+     "grade": "e",
+     "shorik":"ins"
+   }
+ ,
+   {
+     "id": "100002",
+     "name": "neko",
+     "exam": {
+       "math": 60,
+       "lang": 65
+     },
+     "grade": "d",
+     "shorik":"ins"
+   }
+ ,
+   {
+     "id": "100003",
+     "name": "iru",
+     "exam": {
+       "math": 70,
+       "lang": 75
+     },
+     "grade": "c",
+     "shorik":"ins"
+   }
+ ,
+   {
+     "id": "100004",
+     "name": "tori",
+     "exam": {
+       "math": 80,
+       "lang": 85
+     },
+     "grade": "b",
+     "shorik":"ins"
+   }
+ ,
+   {
+     "id": "100005",
+     "name": "saru",
+     "exam": {
+       "math": 95,
+       "lang": 98
+     },
+     "grade": "a",
+     "shorik":"ins"
+   }
+ ]
