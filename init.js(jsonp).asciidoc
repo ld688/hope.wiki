@@ -1,5 +1,4 @@
-=||
-loadjson(
+ loadjson(
 [
   {
     "id": "ユーザID",
