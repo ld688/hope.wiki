@@ -1,35 +1,35 @@
-console.time(process.argv[1]);
-console.log('//node.jsのパラメータを取得');
-for(var i = 0;i < process.argv.length; i++){
+ console.time(process.argv[1]);
+ console.log('//node.jsのパラメータを取得');
+ for(var i = 0;i < process.argv.length; i++){
   console.log("argv[" + i + "] = " + process.argv[i]);
-}
-
-var shorik;
-var inrecord;
-var injson;
-var filek;
-var retdata;
-
-var readableStream;
-var writeableStream;
-var fs ;
-var filepathin;
-var filepathout;
-var filepathcopy;
-
-var workjson='{"id": 101190210001,"name": "iru3","exam": {"math": 70,"lang": 75},"grade": "c","shorik":""}';
-dotask("all",workjson,101);
-
-/*パターン定義
-inパラメータ1：pshorik処理区分：all：全件検索,sel：条件検索,ins：1件登録,upd：1件更新,del：1件削除
-inパラメータ2：precordレコード
-inパラメータ3：pfilekファイル区分
-*/
-//exports.dotask=function(pshorik,pinjson,pfilek){
-function dotask(pshorik,pinjson,pfilek){
-shorik=pshorik;
-injson=pinjson;
-inrecord=JSON.parse( 
+ }
+ 
+ var shorik;
+ var inrecord;
+ var injson;
+ var filek;
+ var retdata;
+ 
+ var readableStream;
+ var writeableStream;
+ var fs ;
+ var filepathin;
+ var filepathout;
+ var filepathcopy;
+ 
+ var workjson='{"id": 101190210001,"name": "iru3","exam": {"math": 70,"lang": 75},"grade": "c","shorik":""}';
+ dotask("all",workjson,101);
+ 
+ /*パターン定義
+ inパラメータ1：pshorik処理区分：all：全件検索,sel：条件検索,ins：1件登録,upd：1件更新,del：1件削除
+ inパラメータ2：precordレコード
+ inパラメータ3：pfilekファイル区分
+ */
+ //exports.dotask=function(pshorik,pinjson,pfilek){
+ function dotask(pshorik,pinjson,pfilek){
+ shorik=pshorik;
+ injson=pinjson;
+ inrecord=JSON.parse( 
   injson,'utf-8',function(err,data){
   if(err){
         console.error(err);
@@ -37,17 +37,17 @@ inrecord=JSON.parse(
   }
  }
   ); 
-
-filek=pfilek;
-if(filek==101){
-//    filepath="hope/json/init.json";
+ 
+ filek=pfilek;
+ if(filek==101){
+ //    filepath="hope/json/init.json";
     filepathin="../node/data.json";
     filepathincopy=filepathin.replace(".json","copy.json");
     filepathout=filepathin;//"../node/output.json";
     filepathrireki=filepathin.replace(".json","rireki.json");
-}else if(filek==102){
+ }else if(filek==102){
     filepath="hope/json/init.json";
-}
+ }
     try{
     /*変数定義*/
     fs = require("fs");
@@ -57,65 +57,65 @@ if(filek==101){
     //Transform = require('readable-stream').Transform;
     Transform = stream.Transform ;
     // input
-
-fs.copyFileSync(filepathin, filepathincopy, (err) => {
+ 
+ fs.copyFileSync(filepathin, filepathincopy, (err) => {
   if (err) {
     throw err;
   } else {
     console.log('ファイルをコピーしました。');
   }
-});
+ });
     readableStream = fs.createReadStream(path.resolve( __dirname , filepathincopy ), "utf-8", function(err,data){
       if(err){
             console.error(err);
             process.exit(1);
       }});
     // output
-
+ 
  
     // 実現クラス定義
     inherits(TransformProcess, Transform);//相続する
-
+ 
     //実現クラスのインスタンス定義
     transform = new TransformProcess({ objectMode: true });
-
+ 
     //■■処理タスクの実行
     exectask(function(){
     console.log(process.memoryUsage());console.timeEnd(process.argv[1]);});
     }catch(err){
     console.error("エラーが発生しました：", err.message,err.stack);;
     }
-
+ 
     testfun(callback);
     console.log("retdata="+JSON.stringify(retdata));
-
-
-}
-//■
-function testfun(){
-console.log("testfun実行しました。");
-return true;
-}
-
-//■
-function callback(){
-console.log("callback実行しました。");
-return true;
-}
-
-//■コンストラクタ定義
-function TransformProcess(opts) {
+ 
+ 
+ }
+ //■
+ function testfun(){
+ console.log("testfun実行しました。");
+ return true;
+ }
+ 
+ //■
+ function callback(){
+ console.log("callback実行しました。");
+ return true;
+ }
+ 
+ //■コンストラクタ定義
+ function TransformProcess(opts) {
     Transform.call(this, opts);
-console.log("TransformProcess実行しました。");
-}
-
-
-//■実行タスク定義
-function exectask(){
-try{
-if(shorik=="sel" || shorik=="all"){
+ console.log("TransformProcess実行しました。");
+ }
+ 
+ 
+ //■実行タスク定義
+ function exectask(){
+ try{
+ if(shorik=="sel" || shorik=="all"){
     readableStream.pipe(transform);
-}else if( shorik=="ins" || shorik=="upd" || shorik=="del"){
+ }else if( shorik=="ins" || shorik=="upd" || shorik=="del"){
     writeableStream = fs.createWriteStream(path.resolve( __dirname , filepathout ), "utf-8",function(err,data){
       if(err){
             console.error(err);
@@ -125,17 +125,17 @@ if(shorik=="sel" || shorik=="all"){
       }
    });
     readableStream.pipe(transform).pipe(writeableStream);
-}
-console.log("exectask実行しました。");
-}catch(err){
+ }
+ console.log("exectask実行しました。");
+ }catch(err){
     console.error("エラーが発生しました：", err.message,err.stack);;
-throw new Error(err);
-}
-}
-
-//指定日付と時間を返す
-//format=["yyyymmdd","yymmdd","yyyy","yymm","mmdd","yyyymmdd homisemil","yyyymmdd homise","yyyymmdd homi","homisemil","homise","homi","mm","dd","ho","mi","se","wee","yyyymmdd wee"];
-function getdate(format){
+ throw new Error(err);
+ }
+ }
+ 
+ //指定日付と時間を返す
+ //format=["yyyymmdd","yymmdd","yyyy","yymm","mmdd","yyyymmdd homisemil","yyyymmdd homise","yyyymmdd homi","homisemil","homise","homi","mm","dd","ho","mi","se","wee","yyyymmdd wee"];
+ function getdate(format){
     var d, ret= "";
     d = new Date();
     arrayweek=["sun","mon","tue","wed","thu","fri","sat"];
@@ -187,38 +187,38 @@ function getdate(format){
         ret=year.concat(month,date," ",week);
     }
     return(ret);
-}
-
-//getdateのtestメソッド
-function testgetdate(format){
-format=["yyyymmdd","yymmdd","yyyy","yymm","mmdd","yyyymmdd homisemil","yyyymmdd homise","yyyymmdd homi","homisemil","homise","homi","mm","dd","ho","mi","se","wee","yyyymmdd wee"];
-for(key in format){
-value=format[key];
-console.log(value);
-console.log(getdate(value));
-
-};
-
-}
-
-function testgetnewid(){
-var workarray=[{"id": 101190210006,"name": "iru","exam": {"math": 70,"lang": 75},"grade": "c"},{"id": 101190210007,"name": "iru","exam": {"math": 70,"lang": 75},"grade": "c"},{"id": 101190210009,"name": "iru","exam": {"math": 70,"lang": 75},"grade": "c"}];
-var filek="101";
-console.log(getnewid(filek,workarray));
-}
-
-//■新しいIDを取得する
-function getnewid(pfilek,pdataarray){
-var filek=pfilek
-var dataarray=pdataarray;
-var ret=0;
-var yymm=getdate("yymm");
-var serialno=10001;
-var maxserialno=0;
-
-
-
-for(i=0;i<dataarray.length;i++){
+ }
+ 
+ //getdateのtestメソッド
+ function testgetdate(format){
+ format=["yyyymmdd","yymmdd","yyyy","yymm","mmdd","yyyymmdd homisemil","yyyymmdd homise","yyyymmdd homi","homisemil","homise","homi","mm","dd","ho","mi","se","wee","yyyymmdd wee"];
+ for(key in format){
+ value=format[key];
+ console.log(value);
+ console.log(getdate(value));
+ 
+ };
+ 
+ }
+ 
+ function testgetnewid(){
+ var workarray=[{"id": 101190210006,"name": "iru","exam": {"math": 70,"lang": 75},"grade": "c"},{"id": 101190210007,"name": "iru","exam": {"math": 70,"lang": 75},"grade": "c"},{"id": 101190210009,"name": "iru","exam": {"math": 70,"lang": 75},"grade": "c"}];
+ var filek="101";
+ console.log(getnewid(filek,workarray));
+ }
+ 
+ //■新しいIDを取得する
+ function getnewid(pfilek,pdataarray){
+ var filek=pfilek
+ var dataarray=pdataarray;
+ var ret=0;
+ var yymm=getdate("yymm");
+ var serialno=10001;
+ var maxserialno=0;
+ 
+ 
+ 
+ for(i=0;i<dataarray.length;i++){
     tempid=dataarray[i].id;
     tempfilek=tempid.toString().substr(0,3);
     tempyymm=tempid.toString().substr(3,4);    
@@ -227,32 +227,32 @@ for(i=0;i<dataarray.length;i++){
     if(filek==tempfilek && tempyymm == yymm && tempserialno>=maxserialno){
         maxserialno=tempserialno;
     }
-}
-//当日maxシリアル番号+1
-if(maxserialno>0){serialno=parseInt(maxserialno)+1;}
-//id=ファイル区分3ケタ：xxx＋年月4ケタ:xxxx+シリアNo5ケタ：xxxxx（トータル12ケタ）
-ret=filek.toString().concat(yymm,serialno)
-return ret;
-}
-
-//■処理タスク定義---start
-TransformProcess.prototype._transform = function(chunk, encoding, done) {
-try{
-console.log('△△△デバッグ------------------'+readableStream.toString());
-
-/*ファイルに保存
-var data = [
+ }
+ //当日maxシリアル番号+1
+ if(maxserialno>0){serialno=parseInt(maxserialno)+1;}
+ //id=ファイル区分3ケタ：xxx＋年月4ケタ:xxxx+シリアNo5ケタ：xxxxx（トータル12ケタ）
+ ret=filek.toString().concat(yymm,serialno)
+ return ret;
+ }
+ 
+ //■処理タスク定義---start
+ TransformProcess.prototype._transform = function(chunk, encoding, done) {
+ try{
+ console.log('△△△デバッグ------------------'+readableStream.toString());
+ 
+ /*ファイルに保存
+ var data = [
   { name : "taro",exam : { math : 100, lang : 100 }, grade : "a" },
   { name : "jiro", exam : { math : 50, lang : 50 }, grade : "c" },
   { name : "saburo", exam : { math : 10, lang : 10 }, grade : "d" }
-];
-*/
-//jsonデータに一列を追加
-console.log('inputデータ------------------');
-console.log('inputバイト数'+chunk.length);
-
-
-var datamoto = JSON.parse( 
+ ];
+ */
+ //jsonデータに一列を追加
+ console.log('inputデータ------------------');
+ console.log('inputバイト数'+chunk.length);
+ 
+ 
+ var datamoto = JSON.parse( 
   chunk ,'utf-8',function(err,dataerr){
   if(err){
         console.error(err);
@@ -260,33 +260,33 @@ var datamoto = JSON.parse(
   }
  }
   ); 
-console.log('inputレコード数'+datamoto.length);
-
-//全件データを返す
-if(shorik=="all"){
-console.log('全件データの抽出------------------');
+ console.log('inputレコード数'+datamoto.length);
+ 
+ //全件データを返す
+ if(shorik=="all"){
+ console.log('全件データの抽出------------------');
    retdata=datamoto;
    console.log("全件データ="+JSON.stringify(retdata));
    return retdata;
-}
-
-
-/*
-データの参照
-配列なので添え字([0]とか)を使用できる
-*/
-
-console.log(datamoto[0].name); // => taro
-console.log(datamoto[0].exam.math); // =>100
-
-/*
-jiroのexamのlang、など決め打ちの値が欲しい場合は
-filter関数を使用する。まず
-key「name」のvalueが「jiro」
-という条件にマッチしたものだけを抽出した配列を作り、
-その配列の先頭から必要な値を取り出す。
-*/
-if(shorik==="sel"){
+ }
+ 
+ 
+ /*
+ データの参照
+ 配列なので添え字([0]とか)を使用できる
+ */
+ 
+ console.log(datamoto[0].name); // => taro
+ console.log(datamoto[0].exam.math); // =>100
+ 
+ /*
+ jiroのexamのlang、など決め打ちの値が欲しい場合は
+ filter関数を使用する。まず
+ key「name」のvalueが「jiro」
+ という条件にマッチしたものだけを抽出した配列を作り、
+ その配列の先頭から必要な値を取り出す。
+ */
+ if(shorik==="sel"){
     console.log('マッチしたものだけを抽出------------------');
     var matchData = datamoto.filter(function(item, index){
         retflag=false;
@@ -295,13 +295,13 @@ if(shorik==="sel"){
         if (retflag == true){ return true;
         }else{return false;}
     });
-
-
+ 
+ 
     retdata=matchData;
     console.log("selectデータ="+JSON.stringify(retdata));
     return retdata;
-}
-if(shorik==="ins"){
+ }
+ if(shorik==="ins"){
     console.log('データの追加------------------');
     /*
     データの追加
@@ -323,11 +323,11 @@ if(shorik==="ins"){
     console.log("追加データ="+JSON.stringify(datamod,null,"  "));
     //更新履歴に書き込み
     fs.appendFileSync(filepathrireki,"\n,\n"+ JSON.stringify(datamod,null,"  ") ,'utf8', function(err){ console.log(err)});
-//    return dataadd.length;
-
-}
-
-if(shorik==="del"){
+ //    return dataadd.length;
+ 
+ }
+ 
+ if(shorik==="del"){
     console.log('データの削除------------------');
     /*
     データの削除
@@ -350,10 +350,10 @@ if(shorik==="del"){
    console.log("削除データ="+JSON.stringify(retdata));
    //更新履歴に書き込み
     fs.appendFileSync(filepathrireki,"\n,\n"+ JSON.stringify(datamod,null,"  ") ,'utf8', function(err){ console.log(err)});
-
-}
-
-if(shorik==="upd"){
+ 
+ }
+ 
+ if(shorik==="upd"){
     /*
     データの更新
     shiroのexamのmathを75に更新したい場合。
@@ -368,7 +368,7 @@ if(shorik==="upd"){
     });
     //個別に値を渡し。じゃないと、オブジェクト参照になる
     var dataold=objectSet(datatemp);    
-
+ 
     console.log('データの更新前------------------');
     console.log(dataold.length+"更新前データ="+JSON.stringify(dataold));
     if(dataold != null && typeof(inrecord) != undefined ){
@@ -401,16 +401,16 @@ if(shorik==="upd"){
     console.log("更新後データ="+JSON.stringify(inrecord));
     console.log('データの更前後履歴------------------');
     console.log("更新後データ="+JSON.stringify(datarireki));
-}
-
-if(shorik==="oth"){
+ }
+ 
+ if(shorik==="oth"){
     dataout=new Array( );
     var counttotal=0;//ワークレコード数
     var excutetotalrecord=10000*1;//想定トータルレコード数
     var countnull=0;
     do 
     for(i=0;i<size && counttotal <excutetotalrecord;i++){
-
+ 
       if(dataout[i] == null || dataout[i].length<=0 || typeof(dataout[i]) == undefined){
       countnull++
         continue;
@@ -418,52 +418,52 @@ if(shorik==="oth"){
       counttotal++;
       var tempData=new Array();
       tempData=  { id : Number(excutetotalrecord+counttotal),name : dataout[i].name, exam : { math : dataout[i].exam.math, lang : dataout[i].exam.lang }, grade : dataout[i].grade };
-
+ 
       dataout.push(tempData);
     /*
       if(counttotal==1 || counttotal<= excutetotalrecord){
     console.log("dataout["+i+"].id="+dataout[i].id+" excutetotalrecord="+excutetotalrecord+"tempData.id="+tempData.id+" excutetotalrecord="+excutetotalrecord+" counttotal="+counttotal+" excutetotalrecord+counttotal="+Number(excutetotalrecord+counttotal));}
     */
       }
-}
-while(counttotal <excutetotalrecord && typeof(dataout) != undefined && dataout != null && dataout.length>0 )
-; 
-console.log("breaknull:",countnull);
-console.log("breaktotal:",counttotal);
-console.log("dataout.length="+dataout.length);
-
-}
-
-/* メモリーアウトしたため、書き直し
+ }
+ while(counttotal <excutetotalrecord && typeof(dataout) != undefined && dataout != null && dataout.length>0 )
+ ; 
+ console.log("breaknull:",countnull);
+ console.log("breaktotal:",counttotal);
+ console.log("dataout.length="+dataout.length);
+ 
+ }
+ 
+ /* メモリーアウトしたため、書き直し
     fs.writeFileSync(path.resolve( __dirname , "data.json" ),JSON.stringify(data,null,"  "),'utf-8',function(err,data){
   if(err){
         console.error(err);
         process.exit(1);
   }else{
        // process.stdout.write(data);
-
+ 
   }
    });
-*/
-
-
-// 読み込み開始(正確には止まってるから再開する)
-
-/*
-readableStream.on('data', function(data) {
+ */
+ 
+ 
+ // 読み込み開始(正確には止まってるから再開する)
+ 
+ /*
+ readableStream.on('data', function(data) {
   if (writeableStream.write(data) === false) { // 書き込みがいっぱいいっぱいです
     // 一旦止める
     readableStream.pause();
   }
-});
+ });
  
-writeableStream.on('drain', function() { // 書き込み再開できます
+ writeableStream.on('drain', function() { // 書き込み再開できます
   // 書き込み再開
   readableStream.resume();
-});
-*/
-
-/*
+ });
+ */
+ 
+ /*
   if (writeableStream.write(chunk,function(){}) === false) { // 書き込みがいっぱいいっぱいです
     // 一旦止める
     readableStream.pause();
@@ -472,51 +472,51 @@ writeableStream.on('drain', function() { // 書き込み再開できます
         writeableStream.resume();
       }
   }
-*/
-
-
-
-if(dataout != "" && typeof(dataout) == "object"){chunk=JSON.stringify(dataout,null,"  ")}
-console.log("書き込みレコード数："+Number(counttotal));
-console.log('outputサイズ'+chunk.length+"byte");
-this.push(chunk);
-done();
-console.log("TransformProcess.prototype._transform実行しました。");
-} catch (err) {
+ */
+ 
+ 
+ 
+ if(dataout != "" && typeof(dataout) == "object"){chunk=JSON.stringify(dataout,null,"  ")}
+ console.log("書き込みレコード数："+Number(counttotal));
+ console.log('outputサイズ'+chunk.length+"byte");
+ this.push(chunk);
+ done();
+ console.log("TransformProcess.prototype._transform実行しました。");
+ } catch (err) {
     console.error("エラーが発生しました：", err.message,err.stack);;
-throw new Error(err);
-}
-};
-//処理タスク定義---end
-
-
-
-//objectをソートする
-function objectSort(obj){
-
+ throw new Error(err);
+ }
+ };
+ //処理タスク定義---end
+ 
+ 
+ 
+ //objectをソートする
+ function objectSort(obj){
+ 
     // まずキーのみをソートする
     var keys = Object.keys(obj).sort();
-
+ 
     // 返却する空のオブジェクトを作る
     var map = {};
-
+ 
     //ソート済みのキー順に返却用のオブジェクトに値を格納する
     keys.forEach(function(key){
         var val = obj[key];
-
+ 
         // 中身がオブジェクトの場合は再帰呼び出しを行う
         if(typeof val === "object"){
             val = objectSort(val);
         }
-
+ 
         map[key] = val;
     });
-
+ 
     return map;
-}
-
-//objectをセットする
-function objectSet(obj){
+ }
+ 
+ //objectをセットする
+ function objectSet(obj){
     map =JSON.parse(JSON.stringify(obj),'utf-8',function(err,dataerr){
       if(err){
             console.error(err);
@@ -528,32 +528,32 @@ function objectSet(obj){
         map=map[0];
     } 
     return map;
-}
-
-//オブジェクト同士完全比較
-function diffobject(pobjecta,pobjectb){
-var ret=false;
-var a = pobjecta;
-var b = pobjectb;
-
-var aJSON = JSON.stringify(objectSort(a));
-var bJSON = JSON.stringify(objectSort(b));
-ret=(aJSON === bJSON);
-console.log(ret);  // -> true
-return ret;
-
-}
-
-//updの場合変わった前後値を設定する
-function setvalueforupd(pdataold,pinrecord){
-var objecta=pdataold;
-var objectb=pinrecord;
-var datarireki={};
-
-try{
+ }
+ 
+ //オブジェクト同士完全比較
+ function diffobject(pobjecta,pobjectb){
+ var ret=false;
+ var a = pobjecta;
+ var b = pobjectb;
+ 
+ var aJSON = JSON.stringify(objectSort(a));
+ var bJSON = JSON.stringify(objectSort(b));
+ ret=(aJSON === bJSON);
+ console.log(ret);  // -> true
+ return ret;
+ 
+ }
+ 
+ //updの場合変わった前後値を設定する
+ function setvalueforupd(pdataold,pinrecord){
+ var objecta=pdataold;
+ var objectb=pinrecord;
+ var datarireki={};
+ 
+ try{
     // まずキーのゲットする
     var keys = Object.keys(objecta);
-
+ 
     // キー順にオブジェクトの値を比較する
     keys.forEach(function(key){
         var valuea = objecta[key];
@@ -567,22 +567,22 @@ try{
         }else if(valueb != valuea){
              datarireki[key]=valuea+"@@@"+valueb;
         }
-
+ 
     });
-
-return datarireki;
-}catch(err){
+ 
+ return datarireki;
+ }catch(err){
     console.error("エラーが発生しました：", err.message,err.stack);;
-throw new Error(err);
-}
-}
-
-//オブジェクト同士条件選択
-function diffselectobject(pobjecta,pobjectb){
-var retflag=false;
-var objecta = pobjecta;
-var objectb = pobjectb;
-/*
+ throw new Error(err);
+ }
+ }
+ 
+ //オブジェクト同士条件選択
+ function diffselectobject(pobjecta,pobjectb){
+ var retflag=false;
+ var objecta = pobjecta;
+ var objectb = pobjectb;
+ /*
     //再帰使っていない方法、おいてといて。ただし、中身はオブジェクトの場合、条件除外のselectできない
     var keys = Object.keys(objecta);
     for (var m = 0; m < keys.length; m++) {
@@ -599,10 +599,10 @@ var objectb = pobjectb;
               retflag=false;break;
         }
     }
-*/
+ */
     // まずキーのゲットする
     var keys = Object.keys(objecta);
-
+ 
     // キー順にオブジェクトの値を比較する
     keys.some(function(key){
         var valuea = objecta[key];
@@ -619,9 +619,9 @@ var objectb = pobjectb;
         }else if(valueb != valuea){
              retflag=false;return true;
         }
-
+ 
     });
-
-return retflag;
-
-}
+ 
+ return retflag;
+ 
+ }
