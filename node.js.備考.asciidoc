@@ -7399,3 +7399,512 @@
  #mobile(){{{
  　モバイルのみ表示（複数行対応）
  }}}
+ ■Node.jsでストリームの接続（pipe）と同時にエラー処理を追加する 
+  2016/08/07  
+ 目次
+ 1 サンプルコード11.1 pump.js
+ 1.2 使用パッケージ
+ 1.3 実行結果
+ 2 関連
+ 
+ readable.pipe関数を使用してストリームを接続した場合には単に接続が行われるだけでエラー処理は自分で行わなければなりません。
+ 
+ ストリームとは？
+ Node.js
+ 
+ ストリームの使い方..
+ ストリームとは サイズが非常に大きなデータを取り扱う際などには、データの全てを一度にメモリに読み込んでしまうとメモリが逼迫し、プログラムのパフォーマンスを低下させてしまう可能性があります。 そのような場合にはストリームを使用します。 ストリームとはデータを徐々に読み込んだり、書き込んだり、変換したりすることができ
+ .
+ ストリームの接続と同時にエラー処理を追加するにはpumpモジュールのpump関数を使用します。
+ この関数は3つ以上のストリームの接続も一度に行うことができます。
+ var pump = require('pump');
+ pump(readable, readwritable, writable, function (err) {
+ });
+ 第1引数以降に接続するストリームを接続する順番で指定します。
+ 最後の引数にストリームが閉じられた時に呼び出される関数を指定します。この関数の第1引数はエラーオブジェクトです。
+ サンプルコード1
+ 3つ目のコマンドライン引数として与えられたテキストファイルのデータをストリームを使用して読み込み、標準出力に出力します。
+ なお、ストリームの全てのデータを纏めて取得するためにconcatStream関数を使用しています。
+ 
+ concatStream関数とは？
+ Node.js
+ 
+ ストリームの全てのデータを纏めて取得する..
+ ストリームの全てのデータを纏めて取得するにはconcat-streamモジュールのconcatStream関数を使用します。 ストリームとは？ストリームの使い方ストリームとは
+ .
+ ▼pump.js
+ var fs = require('fs');
+ var concatStream = require('concat-stream');
+ var pump = require('pump');
+ if (process.argv.length < 3) {
+     console.error('lack argument.');
+     process.exit(1);
+ }
+ try{
+     var rs = fs.createReadStream(process.argv[2], 'utf-8');
+     var writable = concatStream(function (data) {
+         console.log(data);
+     });
+     pump(rs, writable, function (err) {
+         if (err) {
+             console.error(err);
+             process.exit(1);
+         }
+     });
+ }
+ catch (err) {
+     console.error(err);
+     process.exit(1);
+ }
+ ▼使用パッケージ
+ •concat-stream
+ npm install concat-streamでインストールします。
+ •pump
+ npm install pumpでインストールします。
+ ▼実行結果
+ 現在のフォルダにはtextfile.txtという名称のテキストファイルが存在しています（文字コードはUTF-8です）。
+ C:\work\node>type textfile.txt
+ ﻿これはテキストファイルの内容です。
+ このテキストファイルを3つ目のコマンドライン引数に指定してコードを実行すると正しく内容が出力されます。
+ C:\work\node>node pump.js textfile.txt
+ ﻿これはテキストファイルの内容です。
+
+ ■node.jsでファイルの情報を取得する
+ 
+ 作者: 山本 隆 2018年4月23日 12:20	
+   
+ 
+ ファイルの情報を取得するには、次の関数を使用します。
+ •fs.statSync(path)
+ •fs.stat(path, callback)
+ 
+ fs.statSync(path)
+ 
+ fs.statSync(path)は、引数にファイルのパスを受け取り、fs.Statsオブジェクトを返します。
+ const fs = require('fs');
+ 
+ const path = 'sample.txt';
+ const stats = fs.statSync(path);
+ 
+ // ファイルサイズ
+ console.log(stats.size);
+ // 最終アクセス時刻
+ console.log(stats.atime);
+ // 最終修正時刻
+ console.log(stats.mtime);
+ // 最終状態変更時刻
+ console.log(stats.ctime);
+ 
+ fs.stat(path, callback)
+ 
+ fs.stat(path, callback)は、引数にファイルのパスとコールバック関数を受け取ります。
+ 
+ コールバック関数は引数にErrorオブジェクトとfs.Statsオブジェクトを受け取る関数です。
+ const fs = require('fs');
+ 
+ const path = 'sample.txt';
+ 
+ fs.stat(path, (err, stats) => {
+   if (err) {
+     throw err;
+   }
+   // ファイルサイズ
+   console.log(stats.size);
+   // 最終アクセス時刻
+   console.log(stats.atime);
+   // 最終修正時刻
+   console.log(stats.mtime);
+   // 最終状態変更時刻
+   console.log(stats.ctime);
+ });
+
+ ■
+ オレオレ証明書を用意し Node.js で HTTPS サーバをサクッと立てる 
+ 
+ 開発用に自己署名証明書を利用したオレオレ認証サーバを用意する必要が出てきたのだが、5分くらいでサクッと作れたので作り方を紹介。
+ 
+ 開発環境は MacOS。Node.js は v6 系。
+ 目次 •オレオレ証明書を作る
+ •Node.js を使って HTTPS サーバを立てる
+ •サーバを起動する
+  
+ オレオレ証明書を作る
+ 
+ まずは証明書を作る。MacOS のターミナルで openssl コマンドが使用できると思うので、コレを使う。
+ # キーファイルを作る
+ # 「orekey.pem」というファイルが生成される
+ $ openssl genrsa -out orekey.pem 1024
+ 
+ # キーファイルから CSR (署名要求・Certificate Signing Request) ファイルを作る
+ # コマンドを打つと対話式で国とかなんとか聞かれるので、適当に入れたり空欄で済ませたりする
+ # 「orecsr.pem」というファイルが生成される
+ $ openssl req -new -key orekey.pem -out orecsr.pem
+ 
+ # キーファイルと CSR ファイルから証明書ファイルを作る
+ # 「orecert.pem」というファイルが生成される
+ $ openssl x509 -req -in orecsr.pem -signkey orekey.pem -out orecert.pem
+ 
+ 
+ 準備はコレだけ。
+ 
+ Node.js を使って HTTPS サーバを立てる
+ 
+ 次に、適当な作業ディレクトリを作成し、先程作成した3ファイルを格納する。同じディレクトリに index.js を作成し、以下のように実装する。
+ /**
+  * 自己署名証明書 (オレオレ証明書) サーバを作成する
+  */
+ 
+ const https = require('https');
+ const fs    = require('fs');
+ 
+ // 証明書のファイルを指定する
+ const options = { 
+   key: fs.readFileSync('orekey.pem'),
+   cert: fs.readFileSync('orecert.pem')
+ };
+ // サーバのポートを好きに決める
+ const port = 3000;
+  
+ // サーバを立てる
+ https.createServer(options, (req, res) => {
+   console.log('リクエストを受信しました');
+   // レスポンスの HTTP コード
+   res.writeHead(200);
+   // レスポンスデータを指定する。この場合ブラウザに「Hello World!」が表示される
+   res.end('Hello World!');
+ }).listen(port);
+  
+ console.log(`Self-Signed Certificate Server is running : https://localhost:${port}/`);
+ 
+ fs も https も、Node.js 組み込みのモジュールなので、特に npm install の必要はナシ。
+ 
+ サーバを起動する
+ 
+ あとはコレを
+ $ node index.js
+ 
+ で起動すれば良い。
+ 
+ ブラウザから https://localhost:3000/ にアクセスすると、信用ならない証明書のページやで〜という警告が出るはずだ。警告を無視してページを開けば、「Hello World!」と返事をしてくれる。
+ 
+ コレでオレオレ証明書サーバの出来上がり。手軽に作れるので開発時に有効だ。
+ 
+ ■letsencrypt with node.js
+ 個人的には今までSSL系はオレオレ証明書でなんとかしのぎ切ってきましたが、やりたいこと的にどうしてもvalidなSSL証明証が必要だったのでletsencryptを始めました。
+  記事内のexample.comは自分の持ってるドメインでやってね。
+ 
+ let's encrypt
+ https://letsencrypt.jp/ を参考に /etc/letsencrypt/配下に証明書などが揃った状態にします。
+ 
+ # ls /etc/letsencrypt/live/example.com/
+ cert.pem  chain.pem  fullchain.pem  privkey.pem
+ 
+ letsencryptの環境設定で80番ポートが未使用状態であることはキモっぽいです。
+ 
+ node.jsでつかう
+ 
+ app.js
+  
+ "use strict"
+ const   
+ https = require('https'),
+ fs = require('fs'),
+ conf = require('./conf');
+ 
+ const httpsServ = https.createServer(
+     {   
+         key: fs.readFileSync (conf.key),
+         cert: [fs.readFileSync(conf.cert)],
+         ca:   [fs.readFileSync(conf.chain), fs.readFileSync(conf.fullchain)]
+     },  
+     (req, res) =>{
+         res.write("hello");
+         res.end();
+     }
+ ).listen(3001);
+ conf
+ exports.key='/etc/letsencrypt/live/example.com/privkey.pem';
+ exports.cert='/etc/letsencrypt/live/example.com/cert.pem';
+ exports.chain='/etc/letsencrypt/live/example.com/chain.pem';
+ exports.fullchain='/etc/letsencrypt/live/example.com/fullchain.pem';
+ 
+ /etc/letsencrypt/live配下はrootユーザでしか読み込めない設定になってるので適当になんとかすること。
+
+ ■ExpressでもLet's Encryptしたい
+ 
+ Node.jsExpressHTTPS
+ 
+ ExpressでもLet's Encryptでhttps通信をしたい
+ 
+ 対象
+ httpsで公開するために無料でサーバー証明書を発行してくれるLet's Encryptを利用する際、公式ページを含めapacheやnginxの設定事例は数多く発見できます。
+ ですが、お手軽サイトはわざわざnginxをたてるまでの必要もない、Expressでサクッと公開してサクッとhttps化できればいい、という方が対象です。
+ 
+ 実は、単なるletsencrypt-expressの紹介で、なにも目新しいものはありません・・・
+ 
+ 環境
+ CentOS 7.2
+  Node v5.9.1
+  Express v4.13.4
+ ですが、それほど環境は選ばないと思います。
+ 
+ 導入
+ 
+ letsencrypt-expressとは？
+ 公式ではcertbotを導入して・・・というのが本筋ですが、node.jsでexpressを使用するのであれば、letsencrypt-expressという素晴らしいツールが公開されているので、それを利用します。
+ 
+ このletsencrypt-express、以下の利点があります。
+ •自動でLet's Encryptへの登録をしてくれます
+ •Let's Encryptは90日で期限が切れるため、cron等で自動再認証のプロセスをしてくれますが、この更新作業も自動でしてくれます
+ •vhost / virtual hostingを自動でしてくれます
+ 
+ といった特徴があります。特に、自動更新をしてくれるならラクチンです。
+ 
+ letsencrypt-expressのインストール
+ 
+ npm install --save letsencrypt-express
+ 
+ で一発です。
+ 
+ インストール後、expressコードへの埋め込み
+ 下記のごく単純なexpress用のコードをサンプルとしていじっていきます。
+ 
+ var express = require('express');
+ var app = express();
+ 
+ app.get('/', function (req, res) {
+   res.send('Hello World!');
+ });
+ 
+ app.listen(80);
+ 
+ ここに、letsencrypt-expressの初期化コードを挿入します。
+ 
+ var express = require('express');
+ 
+ // letsencrypt-express用の初期化コード開始
+ 
+ // 次の行の.testing()は本番環境では外して下さい
+ var LEX = require('letsencrypt-express').testing();
+ 
+ // 以下の2行は環境に合わせて変更して下さい！
+ var DOMAIN = 'myservice.example.com';
+ var EMAIL = 'user@example.com';
+ 
+ var lex = LEX.create({
+   configDir: require('os').homedir() + '/letsencrypt/etc'
+ , approveRegistration: function (hostname, approve) { // leave `null` to disable automatic registration
+     if (hostname === DOMAIN) { // Or check a database or list of allowed domains
+       approve(null, {
+         domains: [DOMAIN]
+       , email: EMAIL
+       , agreeTos: true
+       });
+     }
+   }
+ });
+ 
+ // ここまで初期化用コード
+ 
+ var app = express();
+ 
+ app.get('/', function (req, res) {
+   res.send('Hello World!');
+ });
+ 
+ app.listen(80);
+ 
+ 
+ 更に、letsencrypt-expressの実行部を挿入します。
+ 
+ 
+ var express = require('express');
+ 
+ // letsencrypt-express用の初期化コード開始
+ 
+ // 次の行の.testing()は本番環境では外して下さい
+ var LEX = require('letsencrypt-express').testing();
+ 
+ // 以下の2行は環境に合わせて変更して下さい！
+ var DOMAIN = 'myservice.example.com';
+ var EMAIL = 'user@example.com';
+ 
+ var lex = LEX.create({
+   configDir: require('os').homedir() + '/letsencrypt/etc'
+ , approveRegistration: function (hostname, approve) { // leave `null` to disable automatic registration
+     if (hostname === DOMAIN) { // Or check a database or list of allowed domains
+       approve(null, {
+         domains: [DOMAIN]
+       , email: EMAIL
+       , agreeTos: true
+       });
+     }
+   }
+ });
+ 
+ // ここまで初期化用コード
+ 
+ var app = express();
+ 
+ app.get('/', function (req, res) {
+   res.send('Hello World!');
+ });
+ 
+ // ここからlets用の実行部コード
+ lex.onRequest = app;
+ 
+ lex.listen([80], [443, 5001], function () {
+   var protocol = ('requestCert' in this) ? 'https': 'http';
+   console.log("Listening at " + protocol + '://localhost:' + this.address().port);
+ });
+ 
+ 
+ 
+ 通常は上のコードで動くはずです。以下は別サンプルで、80番ポートでアクセスしてきたら、443にリダイレクトさせたい場合です。http、spdyモジュールを利用します。npm install --save spdyでspdyモジュールをインストールしたあと、
+ 
+ 
+ var express = require('express');
+ var http = require('http');
+ var https = require('spdy');
+ 
+ // letsencrypt-express用の初期化コード開始
+ 
+ // 次の行の.testing()は本番環境では外して下さい
+ var LEX = require('letsencrypt-express').testing();
+ 
+ // 以下の2行は環境に合わせて変更して下さい！
+ var DOMAIN = 'myservice.example.com';
+ var EMAIL = 'user@example.com';
+ 
+ var lex = LEX.create({
+   configDir: require('os').homedir() + '/letsencrypt/etc'
+ , approveRegistration: function (hostname, approve) { // leave `null` to disable automatic registration
+     if (hostname === DOMAIN) { // Or check a database or list of allowed domains
+       approve(null, {
+         domains: [DOMAIN]
+       , email: EMAIL
+       , agreeTos: true
+       });
+     }
+   }
+ });
+ 
+ // ここまで初期化用コード
+ 
+ // リダイレクト用
+ function redirectHttp() {
+   http.createServer(LEX.createAcmeResponder(lex, function redirectHttps(req, res) {
+     res.setHeader('Location', 'https://' + req.headers.host + req.url);
+     res.statusCode = 302;
+     res.end('<!-- Hello Developer Person! Please use HTTPS instead -->');
+   })).listen(80);
+ }
+ 
+ // 通常の443接続
+ function serveHttps() {
+   var app = express();
+ 
+   app.use('/', function (req, res) {
+     res.end('Hello World!');
+   });
+ 
+   https.createServer(lex.httpsOptions, LEX.createAcmeResponder(lex, app)).listen(443);
+ }
+ 
+ redirectHttp();
+ serveHttps();
+ 
+ ・・・サンプルそのまんまです・・・
+ 
+ 実行
+ あとはnode app.js等で実行すれば、自動でサーバー証明書をダウンロードの上、サーバーを立ち上げてくれます。
+ CentOS7の場合はfirewallを使用していると思うので、httpsを許可していなければ、事前に
+ 
+ $ firewall-cmd --permanent --zone=public --add-service=https
+ $ firewall-cmd --reload
+ をお忘れなく。
+ 
+ まとめ
+ やっぱり素直にnginx等を利用したほうがセットアップは簡単ですが（設定ファイル書き換えで完了）、なにかの参考になれば。
+
+ ■Let’s Encrypt(無料のSSL)
+ Let’s Encryptとは
+ Let’s Encryptとは無料で使用できるSSL証明書で、警告無しでブラウザーの表示が可能です。 証明書の申請もツールを使った自動申請ですので、SSLを導入したいサイトがネットワークにつながってれば10分程度でSSLが導入可能です。 これを使えば、もう自己署名証明書(通称:オレオレ証明書)が不要となります。 
+ 無料の理由
+ 特に怪しい機関ではなく、「全てのページにSSLを」をモットーに組織された機関で、 運営は主にスポンサー(mozilla,facebook,cisco等々)と寄付によってまかなっています。 
+ 手順
+ 
+ Let’s Encryptの導入までの手順は以下の通りです。 
+ •Let’s Encryptの認証ツールをダウンロード。
+ •認証ツールを使い、SSL証明書を取得。
+ •ブラウザーにLet’s EncryptのSSLを設定。
+ Let’s Encryptの認証ツールをダウンロード
+ 
+ wgetやcurlなどを使って、Let’s Encryptの認証ツールをダウンロードします。 windwosの場合はGitHubで公開されているletsencrypt-win-simpleをダウンロードします。 
+ 
+ Let’s Encryptの認証ツールをダウンロード(Linux編)
+ [paso ~] sudo wget https://dl.eff.org/certbot-auto -O /usr/local/bin/certbot
+ または
+ [paso ~] sudo curl https://dl.eff.org/certbot-auto -o /usr/local/bin/certbot
+ [paso ~] sudo chmod 700 /usr/local/bin/certbot
+ 
+ 
+ Let’s Encryptの認証ツールをダウンロード(windows編)
+ •letsencrypt-win-simpleにアクセス。
+ •「Downloads」から「letsencrypt-win-simple.Vx.x.x.zip」をクリック。
+ •ダウンロードした「letsencrypt-win-simple.Vx.x.x.zip」を解凍。
+ 認証ツールを使い、SSL証明書を取得
+ 次は早速SSL証明書を自動で取得します。なお、取得までの仕組みは以下の通りです。 
+ 
+ よって、Let’s Encryptがサーバーのドキュメントルートを参照しますので、 ドキュメントルートにbasicやdigest認証をかけているとSSLが発行出来ませんので注意してください。 
+ 
+ Let’s EncryptのSSL証明書を取得 - 前編
+ #windowsの場合はダウンロードファイルをダブルクリック
+ #linuxの場合は
+ [paso ~]sudo certbot certonly
+ #この後、openssl等々、必要なパッケージをインストールするので、適宜「y」を押す。
+ 
+ Linuxの場合、インストールが終わると自動でグラフィック画面が起動します。 Windowsはコマンドプロンプトのままです。 ツールの使い方は大体一緒です。 
+ 
+ Let’s EncryptのSSL証明書を取得 - 後編
+ 
+ 1. Let’s Encryptの画面がでたら、「2.palce files...」 を選択します。 
+  
+ 2.メールアドレスを入力する画面が表示されるので、サイトの代表のメールアドレスを入力します。 
+ 3. 「pdfを読んで同意してね。」と書かれているので、「agree」を選択します。 
+ 4.ドメインを入力する画面が表示されるので、ドメインを入力します。なお、カンマ区切りで複数選択可能です。 たとえば、「www.pasokuma.net,pasokuma.net」など 
+ 5. 「1.Enter a new web root」を選択。 
+ 6. WEBサーバーのドキュメントルート(Let’s Encryptがアクセスします。)を指定します。。 (VirtualHostを使用している場合はそのドキュメントルートを使ってください。) なお、Linux版の場合スペースキーを押すと入力補完してくれます。 
+ 
+ これで終了です。「JWS has invalid anti-replay」というエラーが出た場合、もう一度試すとうまくいったりします。 Windows版は「C:\Users\Administrator\AppData\Roaming\letsencrypt-win-simple\httpsacme-v01.api.letsencrypt.org」に Linux版は「/etc/letsencrypt/archive/[domain]」証明書が作成されます。なお、Linux版は「/etc/letsencrypt/live/[domain]」にシンボリックリンクができるのでこちらをWebサーバーの設定に使いましょう。 
+ 
+ ブラウザーにLet’s EncryptのSSLを設定
+ 
+ Apache httpd(ssl.conf) - Linux編
+ SSLCertificateFile      /etc/letsencrypt/live/www.pasokuma.net/cert.pem
+ SSLCertificateKeyFile   /etc/letsencrypt/live/www.pasokuma.net/privkey.pem
+ SSLCertificateChainFile /etc/letsencrypt/live/www.pasokuma.net/chain.pem
+ 
+ Apache httpd(ssl.conf) - Windows編
+ 
+ SSLの元の場所はパスが長いので、C:\Apache24\の下にでもsslというフォルダーを作りそこにコピーしてください。 
+ SSLCertificateFile      C:\Apache24\ssl\www.pasokuma.net-crt.pem
+ SSLCertificateKeyFile   C:\Apache24\ssl\www.pasokuma.net-key.pem
+ SSLCertificateChainFile C:\Apache24\ssl\ca-XXXXXXXXXXXXXXXX-crt.pem
+ 
+ 
+ 自動更新
+ 
+ 一度インストールすれば自動更新が可能です。crontabに以下のように登録しましょう。 
+ [paso ~] sudo crontab -e
+ #0分 2時 1,2,20日 毎月 毎曜日にcertbot renewを実行
+ 0 2 1,10,20 * * /usr/local/bin/certbot renew
+ 
+ #0分 3時 1,2,20日 毎月 毎曜日にApacheを再起動
+ 0 3 1,10,20 * * /etc/init.d/httpd restart
+
+ ■Express入門 (全21回) - プログラミングならドットインストール
+ https://dotinstall.com/lessons/basic_expressjs
+
+
+
