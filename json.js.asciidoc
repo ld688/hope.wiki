@@ -8,17 +8,21 @@
  var inrecord;
  var injson;
  var filek;
- var retdata;
+ //結果：パラメータ１resule[0]　'N':正常 'W':警告 'E':エラー;
+ //結果：パラメータ２resule[1]　表示メッセージ
+ //結果：パラメータ３resule[2]　表示データ配列
+ var result={retk:"",retmsg:"",retdata:""};
  
  var readableStream;
  var writeableStream;
  var fs ;
+ var path;
  var filepathin;
- var filepathout;
- var filepathcopy;
+ var filepathwork;
+ var filepathincopy;
  
- var workjson='{"id": 101190210001,"name": "iru3","exam": {"math": 70,"lang": 75},"grade": "c","shorik":""}';
- dotask("all",workjson,101);
+ var workjson='{"id": 101190210002,"name": "iru8いる第五ピ","exam": {"math": 70,"lang": 75},"grade": "c","shorik":""}';
+ dotask("upd",workjson,101);
  
  /*パターン定義
  inパラメータ1：pshorik処理区分：all：全件検索,sel：条件検索,ins：1件登録,upd：1件更新,del：1件削除
@@ -43,7 +47,7 @@
  //    filepath="hope/json/init.json";
     filepathin="../node/data.json";
     filepathincopy=filepathin.replace(".json","copy.json");
-    filepathout=filepathin;//"../node/output.json";
+    filepathwork=filepathin.replace(".json","work.json");
     filepathrireki=filepathin.replace(".json","rireki.json");
  }else if(filek==102){
     filepath="hope/json/init.json";
@@ -51,46 +55,58 @@
     try{
     /*変数定義*/
     fs = require("fs");
-    var path = require('path');
+    path = require('path');
     var inherits = require("util").inherits,
     stream = require('stream');
     //Transform = require('readable-stream').Transform;
     Transform = stream.Transform ;
     // input
- 
- fs.copyFileSync(filepathin, filepathincopy, (err) => {
-  if (err) {
-    throw err;
-  } else {
-    console.log('ファイルをコピーしました。');
+     if(fs.statSync(filepathin).size>0){
+         fs.copyFile(filepathin, filepathincopy, (err) => {
+          if (err) {
+            throw err;
+          }
+         });
+         console.log(filepathincopy+'ファイルをコピーしました。サイズ：'+fs.statSync(filepathincopy).size+'バイト');
+        readableStream = createreadstream(filepathincopy);
+     
+        // 実現クラス定義
+        inherits(TransformProcess, Transform);//相続する
+     
+        //実現クラスのインスタンス定義
+        transform = new TransformProcess({ objectMode: true });
+     
+        //■■処理タスクの実行
+        exectask(function(){
+        console.log(process.memoryUsage());console.timeEnd(process.argv[1]);});
+    }
+  }catch(err){
+    console.error("エラーが発生しました：", err.message,err.stack);;
   }
- });
-    readableStream = fs.createReadStream(path.resolve( __dirname , filepathincopy ), "utf-8", function(err,data){
+ 
+    testfun(callback);
+     
+ 
+ }
+
+ //■createreadstream pfilepath:ファイルパス
+ function createreadstream(pfilepath){
+    return  fs.createReadStream(path.resolve( __dirname , pfilepath), "utf-8", function(err,data){
       if(err){
             console.error(err);
             process.exit(1);
       }});
-    // output
- 
- 
-    // 実現クラス定義
-    inherits(TransformProcess, Transform);//相続する
- 
-    //実現クラスのインスタンス定義
-    transform = new TransformProcess({ objectMode: true });
- 
-    //■■処理タスクの実行
-    exectask(function(){
-    console.log(process.memoryUsage());console.timeEnd(process.argv[1]);});
-    }catch(err){
-    console.error("エラーが発生しました：", err.message,err.stack);;
-    }
- 
-    testfun(callback);
-    console.log("retdata="+JSON.stringify(retdata));
- 
- 
  }
+
+ //■creatwritestream pfilepath:ファイルパス
+ function creatwritestream(pfilepath){
+     return fs.createWriteStream(path.resolve( __dirname , pfilepath ), "utf-8",function(err,data){
+      if(err){
+            console.error(err);
+            process.exit(1);
+      }});
+ }
+
  //■
  function testfun(){
  console.log("testfun実行しました。");
@@ -106,31 +122,52 @@
  //■コンストラクタ定義
  function TransformProcess(opts) {
     Transform.call(this, opts);
- console.log("TransformProcess実行しました。");
+    console.log("TransformProcess実行しました。");
  }
  
  
  //■実行タスク定義
  function exectask(){
- try{
- if(shorik=="sel" || shorik=="all"){
-    readableStream.pipe(transform);
- }else if( shorik=="ins" || shorik=="upd" || shorik=="del"){
-    writeableStream = fs.createWriteStream(path.resolve( __dirname , filepathout ), "utf-8",function(err,data){
-      if(err){
-            console.error(err);
-            process.exit(1);
-      }else{
-      console.log(process.memoryUsage());console.timeEnd(process.argv[1]);;
-      }
-   });
-    readableStream.pipe(transform).pipe(writeableStream);
- }
- console.log("exectask実行しました。");
- }catch(err){
-    console.error("エラーが発生しました：", err.message,err.stack);;
- throw new Error(err);
- }
+/*
+     var concatStream = require('concat-stream');
+     var pump = require('pump');
+         pump(rs, writable, function (err) {
+             if (err) {
+                 console.error(err);
+                 process.exit(1);
+             }
+         });
+*/
+     try{
+         if(shorik=="sel" || shorik=="all"){
+            readableStream.pipe(transform);
+/* pump未インストール、npm install pumpでインストールします。
+             pump(readableStream, transform, function (err) {
+                 if (err) {
+                     console.error(err);
+                     process.exit(1);
+                 }
+             });
+*/
+         }else if( shorik=="ins" || shorik=="upd" || shorik=="del"){
+        if(typeof writeableStream != "object") writeableStream=creatwritestream(filepathwork);
+            readableStream.pipe(transform).pipe(writeableStream);
+
+/*
+             pump(readableStream, transform,writeableStream, function (err) {
+                 if (err) {
+                     console.error(err);
+                     process.exit(1);
+                 }
+             });
+*/
+         }
+         console.log("exectask実行しました。");
+        
+     }catch(err){
+        console.error("エラーが発生しました：", err.message,err.stack);
+     throw new Error(err);
+     }
  }
  
  //指定日付と時間を返す
@@ -238,7 +275,6 @@
  //■処理タスク定義---start
  TransformProcess.prototype._transform = function(chunk, encoding, done) {
  try{
- console.log('△△△デバッグ------------------'+readableStream.toString());
  
  /*ファイルに保存
  var data = [
@@ -248,8 +284,6 @@
  ];
  */
  //jsonデータに一列を追加
- console.log('inputデータ------------------');
- console.log('inputバイト数'+chunk.length);
  
  
  var datamoto = JSON.parse( 
@@ -260,24 +294,25 @@
   }
  }
   ); 
- console.log('inputレコード数'+datamoto.length);
  
  //全件データを返す
  if(shorik=="all"){
  console.log('全件データの抽出------------------');
    retdata=datamoto;
    console.log("全件データ="+JSON.stringify(retdata));
-   return retdata;
+   if(typeof retdata == "object" && retdata.length>0){
+        result.retk="N";
+        result.retmsg="全"+retdata.length>0?retdata.length:1+"件データを取得しました。";
+        result.retdata=retdata;
+    }else{
+        result.retk="W";
+        result.retmsg="データがありません。";
+    }
+    console.log("result="+JSON.stringify(result));
+    return;   
  }
  
  
- /*
- データの参照
- 配列なので添え字([0]とか)を使用できる
- */
- 
- console.log(datamoto[0].name); // => taro
- console.log(datamoto[0].exam.math); // =>100
  
  /*
  jiroのexamのlang、など決め打ちの値が欲しい場合は
@@ -296,34 +331,62 @@
         }else{return false;}
     });
  
- 
-    retdata=matchData;
-    console.log("selectデータ="+JSON.stringify(retdata));
-    return retdata;
+   if(typeof retdata == "object" && retdata.length>0){
+        retdata=matchData;
+        result.retk="N";
+        result.retmsg=retdata.length>0?retdata.length:1+"件データを取得しました。";
+        result.retdata=retdata;
+    }else{
+        result.retk="W";
+        result.retmsg="該当するデータがありません。";
+    }
+    console.log("result="+JSON.stringify(result));
+    return;
  }
  if(shorik==="ins"){
-    console.log('データの追加------------------');
-    /*
-    データの追加
-    オブジェクトとしてデータを作成し、
-     既存の配列にpush関数で詰める。
-    (既存のデータは配列の中にオブジェクトとして格納されている。
-    なので、追加するデータもオブジェクトとして作成し、pushする)
-    */
-    inrecord["id"]=getnewid(filek,datamoto);
-    inrecord.shorik="ins";
-    var dataadd =inrecord;
-    //  { id : 10005,name : "shiro", exam : { math : 10, lang : 100 }, grade : "b" }
-        dataout = datamoto.filter(function(item, index){
-           return true;
-        });
-    dataout.push(dataadd);
-    datamod=dataadd;
-    retdata=dataadd;
-    console.log("追加データ="+JSON.stringify(datamod,null,"  "));
-    //更新履歴に書き込み
-    fs.appendFileSync(filepathrireki,"\n,\n"+ JSON.stringify(datamod,null,"  ") ,'utf8', function(err){ console.log(err)});
- //    return dataadd.length;
+    var keyselect=["name","grade"];
+    console.log('既存存在チェック------------------');
+    var matchData = datamoto.filter(function(item, index){
+        retflag=false;
+        //キーで指定選択
+        retflag=diffselectobjectbykeys(inrecord,item,keyselect);
+        if (retflag == true){ return true;
+        }else{return false;}
+    });
+    //既存データ存在しない場合
+    if(matchData == "" || matchData == "undefined"){
+        console.log('データの追加------------------');
+        /*
+        データの追加
+        オブジェクトとしてデータを作成し、
+         既存の配列にpush関数で詰める。
+        (既存のデータは配列の中にオブジェクトとして格納されている。
+        なので、追加するデータもオブジェクトとして作成し、pushする)
+        */
+        inrecord["id"]=getnewid(filek,datamoto);
+        inrecord.shorik="ins";
+        inrecord.shoritime=getdate("yyyymmdd homise");
+        var dataadd =inrecord;
+        //  { id : 10005,name : "shiro", exam : { math : 10, lang : 100 }, grade : "b" }
+            dataout = datamoto.filter(function(item, index){
+               return true;
+            });
+        dataout.push(dataadd);
+        retdata=dataadd;
+        console.log("追加データ="+JSON.stringify(dataadd,null,"  "));
+        //更新履歴に書き込み
+        fs.appendFileSync(filepathrireki,"\n,\n"+ JSON.stringify(dataadd,null,"  ") ,'utf8', function(err){ console.log(err)});
+        result.retk="N";
+        result.retmsg="対象データ"+retdata.length>0?retdata.length:1+"件を登録しました。";
+        result.retdata=retdata;
+    console.log("result="+JSON.stringify(result));
+    }else{
+        result.retk="E";
+        result.retmsg="対象データが重複しているため、登録されていません。重複項目："+keyselect.toString();
+    console.log("result="+JSON.stringify(result));
+        return;
+    }
+
  
  }
  
@@ -343,13 +406,25 @@
         dataout = datamoto.filter(function(item, index){
           if (item.id != inrecord["id"]) return true;
         });
+        //個別に値を渡し。じゃないと、オブジェクト参照になる
+        var dataold=objectSet(datatemp);        
+        inrecord.shorik="del";
+        inrecord.shoritime=getdate("yyyymmdd homise");
+        retdata=inrecord;
+       console.log("削除データ="+JSON.stringify(retdata));
+       //更新履歴に書き込み
+        datarireki=setvalueforupd(dataold,inrecord);
+        fs.appendFileSync(filepathrireki,"\n,\n"+ JSON.stringify(datarireki,null,"  ") ,'utf8', function(err){ console.log(err)});
+        result.retk="N";
+        result.retmsg="対象データ"+retdata.length>0?retdata.length:1+"件を削除しました。";
+        result.retdata=retdata;
+        console.log("result="+JSON.stringify(result));
+    }else{
+        result.retk="E";
+        result.retmsg="対象データが存在していないため、削除されていません。";
+        console.log("result="+JSON.stringify(result));
+        return;
     }
-    inrecord.shorik="del";
-    datamod=inrecord;
-    retdata=inrecord;
-   console.log("削除データ="+JSON.stringify(retdata));
-   //更新履歴に書き込み
-    fs.appendFileSync(filepathrireki,"\n,\n"+ JSON.stringify(datamod,null,"  ") ,'utf8', function(err){ console.log(err)});
  
  }
  
@@ -370,14 +445,16 @@
     var dataold=objectSet(datatemp);    
  
     console.log('データの更新前------------------');
-    console.log(dataold.length+"更新前データ="+JSON.stringify(dataold));
+
     if(dataold != null && typeof(inrecord) != undefined ){
+    console.log(dataold.length+"更新前データ="+JSON.stringify(dataold));
         dataout = datamoto.filter(function(item, index){
             if (item.id != inrecord["id"]){
                   return true;
             }else if (item.id == inrecord["id"]){
                 //直接中身を新しいレコードを書き込み。オブジェクトを渡しだと、別のオブジェクになるため、不可
                 inrecord.shorik="upd";
+                inrecord.shoritime=getdate("yyyymmdd homise");
                 item.shorik=inrecord.shorik;
                 keys=Object.keys(item);
                 keys.forEach(function(key){item[key]=inrecord[key]});
@@ -385,55 +462,36 @@
             }
         });
         //dataout.push(inrecord);// この方法だと、順序変える。順序は変わらない方法でやる：直接中身を新しいレコードを書き込み
+
+        retdata=inrecord;
+       //更新履歴に書き込み
+        datarireki=setvalueforupd(dataold,inrecord);
+        if(datarireki != "" && typeof(datarireki)=="object"){
+            fs.appendFileSync(filepathrireki, "\n,\n"+JSON.stringify(datarireki,null,"  ") ,'utf8', function(err){ console.log(err)});
+        }
+        // [注意]
+        // 最後にchangeArray[0]ではなくchangeArrayでpushすると
+        // 更新されたデータだけ配列型で入ってしまう。
+        console.log('データの更新前------------------');
+        console.log("更新前データ="+JSON.stringify(dataold));
+        console.log('データの更新後------------------');
+        console.log("更新後データ="+JSON.stringify(inrecord));
+        console.log('データの更前後履歴------------------');
+        console.log("更新後データ="+JSON.stringify(datarireki));
+        result.retk="N";
+        result.retmsg=retdata.length>0?retdata.length:1+"件対象データを更新しました。";
+        result.retdata=retdata;
+        console.log("result="+JSON.stringify(result));
+    }else{
+        result.retk="E";
+        result.retmsg="対象データが存在していないため、更新されていません。";
+        console.log("result="+JSON.stringify(result));
+        return;
     }
-    datamod=inrecord;
-   //更新履歴に書き込み
-    datarireki=setvalueforupd(dataold,inrecord);
-    if(datarireki != "" && typeof(datarireki)=="object"){
-        fs.appendFileSync(filepathrireki, "\n,\n"+JSON.stringify(datarireki,null,"  ") ,'utf8', function(err){ console.log(err)});
-    }
-    // [注意]
-    // 最後にchangeArray[0]ではなくchangeArrayでpushすると
-    // 更新されたデータだけ配列型で入ってしまう。
-    console.log('データの更新前------------------');
-    console.log("更新前データ="+JSON.stringify(dataold));
-    console.log('データの更新後------------------');
-    console.log("更新後データ="+JSON.stringify(inrecord));
-    console.log('データの更前後履歴------------------');
-    console.log("更新後データ="+JSON.stringify(datarireki));
+
  }
  
- if(shorik==="oth"){
-    dataout=new Array( );
-    var counttotal=0;//ワークレコード数
-    var excutetotalrecord=10000*1;//想定トータルレコード数
-    var countnull=0;
-    do 
-    for(i=0;i<size && counttotal <excutetotalrecord;i++){
- 
-      if(dataout[i] == null || dataout[i].length<=0 || typeof(dataout[i]) == undefined){
-      countnull++
-        continue;
-      }else{
-      counttotal++;
-      var tempData=new Array();
-      tempData=  { id : Number(excutetotalrecord+counttotal),name : dataout[i].name, exam : { math : dataout[i].exam.math, lang : dataout[i].exam.lang }, grade : dataout[i].grade };
- 
-      dataout.push(tempData);
-    /*
-      if(counttotal==1 || counttotal<= excutetotalrecord){
-    console.log("dataout["+i+"].id="+dataout[i].id+" excutetotalrecord="+excutetotalrecord+"tempData.id="+tempData.id+" excutetotalrecord="+excutetotalrecord+" counttotal="+counttotal+" excutetotalrecord+counttotal="+Number(excutetotalrecord+counttotal));}
-    */
-      }
- }
- while(counttotal <excutetotalrecord && typeof(dataout) != undefined && dataout != null && dataout.length>0 )
- ; 
- console.log("breaknull:",countnull);
- console.log("breaktotal:",counttotal);
- console.log("dataout.length="+dataout.length);
- 
- }
- 
+
  /* メモリーアウトしたため、書き直し
     fs.writeFileSync(path.resolve( __dirname , "data.json" ),JSON.stringify(data,null,"  "),'utf-8',function(err,data){
   if(err){
@@ -477,11 +535,16 @@
  
  
  if(dataout != "" && typeof(dataout) == "object"){chunk=JSON.stringify(dataout,null,"  ")}
- console.log("書き込みレコード数："+Number(counttotal));
- console.log('outputサイズ'+chunk.length+"byte");
  this.push(chunk);
- done();
+ console.log(process.memoryUsage());console.timeEnd(process.argv[1]);;
  console.log("TransformProcess.prototype._transform実行しました。");
+ done();
+
+    if(fs.statSync(filepathwork).size>0){fs.copyFileSync(filepathwork, filepathin,(err) =>{
+              if (err) {throw err;}
+    });
+    console.log(filepathin+'ファイルをコピーしました。サイズ：'+fs.statSync(filepathin).size+'バイト');
+    }
  } catch (err) {
     console.error("エラーが発生しました：", err.message,err.stack);;
  throw new Error(err);
@@ -517,6 +580,8 @@
  
  //objectをセットする
  function objectSet(obj){
+    var map;
+    if(obj != null && typeof obj != "undefined"){
     map =JSON.parse(JSON.stringify(obj),'utf-8',function(err,dataerr){
       if(err){
             console.error(err);
@@ -527,6 +592,7 @@
     if(map instanceof Array==true){
         map=map[0];
     } 
+    }
     return map;
  }
  
@@ -558,7 +624,6 @@
     keys.forEach(function(key){
         var valuea = objecta[key];
         var valueb = objectb[key]
-        console.log(valueb +" =? "+valuea);//debug
         // 中身がオブジェクトの場合は再帰呼び出しを行う
         if(typeof valuea === "object" || typeof valueb === "object"){
              setvalueforupd(valuea,valueb);
@@ -570,11 +635,11 @@
  
     });
  
- return datarireki;
- }catch(err){
-    console.error("エラーが発生しました：", err.message,err.stack);;
- throw new Error(err);
- }
+     return datarireki;
+     }catch(err){
+        console.error("エラーが発生しました：", err.message,err.stack);;
+     throw new Error(err);
+     }
  }
  
  //オブジェクト同士条件選択
@@ -607,7 +672,6 @@
     keys.some(function(key){
         var valuea = objecta[key];
         var valueb = objectb[key]
-        console.log(valueb +" =? "+valuea);//debug
         // 中身がオブジェクトの場合は再帰呼び出しを行う
         if(typeof valuea === "object" && typeof valueb === "object"){
              diffselectobject(valuea,valueb);
@@ -618,6 +682,42 @@
              retflag=true;
         }else if(valueb != valuea){
              retflag=false;return true;
+        }
+ 
+    });
+ 
+ return retflag;
+ 
+ }
+
+
+ //オブジェクト同士キー指定で選択 pkeys:キーの配列
+ function diffselectobjectbykeys(pobjecta,pobjectb,pkeys){
+ var retflag=false;
+ var retflagsub=true;
+ var objecta = pobjecta;
+ var objectb = pobjectb;
+    // まずキーのゲットする
+    var keys = Object.keys(objecta);
+ 
+    // キー順にオブジェクトの値を比較する
+    keys.some(function(key){
+        var valuea = objecta[key];
+        var valueb = objectb[key]
+        // 中身がオブジェクトの場合は再帰呼び出しを行う
+        if(typeof valuea === "object" && typeof valueb === "object"){
+             diffselectobjectbykeys(valuea,valueb,pkeys);
+        //pkeysが含まれる場合
+        }else{ 
+            pkeys.some(function(pkey){
+                 //キー同、値同の場合;
+                if(key==pkey){
+                    if(valueb == valuea){
+                     retflag=true;
+                    }else{retflag=false;retflagsub=false;return true;}//値は一個違いでもBreak
+                }
+            });
+            if(retflagsub==false) return true;
         }
  
     });
