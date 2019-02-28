@@ -6,10 +6,17 @@
  var querystring = require('querystring'); 
  //urlディスパッチャに使う
  var url = require("url");
+ //結果：パラメータ１resule[0]　'N':正常 'W':警告 'E':エラー;
+ //結果：パラメータ２resule[1]　表示メッセージ
+ //結果：パラメータ３resule[2]　表示データ配列
+ var result={retk:"",retmsg:"",retdata:""};
+ function seterr(err){
+    result.retk="E";
+    result.retmsg="サーバ処理不備がありました。システムサポーターにご連絡ください。email:supporter@jsst.eek.jp <br>";
+ }
   
  //htmlファイルの読み込み
  var fs = require("fs");
-  
  server.on("request",function(req, res){
  try{
     console.log(getDate()+"リクエストがあったよfrom "+ getIpAddress(req)+" "+req.url);
@@ -18,11 +25,14 @@
     var ext=urlpath.split(".");
     ext=ext[ext.length-1];
     console.log(getDate()+"ext ",ext);
-    urlpath=urlpath.replace("/hope","./hope");
     console.log(getDate()+"req.url.path "+urlpath);
-    console.log(getDate()+"urlpath === "+urlpath+"? "+(urlpath === urlpath));
+    urlpathrelative=urlpath.replace("/hope","./hope");
+    console.log(getDate()+"urlpath.replace "+urlpathrelative);
+    console.log(getDate()+"urlpath === "+urlpathrelative+   "? "+(urlpath === urlpathrelative));
     regexp=new RegExp(urlpath.split("/").join("\\/").split(".").join("\\."));
     console.log(getDate()+"urlpath.match("+regexp+")" +"? "+(urlpath.match(regexp)));
+    urlpatharray=urlpath.split("/");
+    console.log(getDate()+"urlpatharray="+urlpatharray.toString());
  
  
    //サーバーにレスポンスを返す。
@@ -45,7 +55,7 @@
          );
      }
      else if(ext === "js"){
-         fs.readFile(urlpath, 'UTF-8',
+         fs.readFile(urlpathrelative, 'UTF-8',
              function (err, data) {
                  res.writeHead(200,{'Content-Type':'text/javascript'});
                  res.write(data);
@@ -54,7 +64,7 @@
          );
      }
      else if(ext === "json"){
-         fs.readFile(urlpath, 'UTF-8',
+         fs.readFile(urlpathrelative, 'UTF-8',
              function (err, data) {
                  res.writeHead(200, {'Content-Type': 'application/json'});
                  res.end(data);
@@ -62,8 +72,37 @@
              }
          );
      }
+     else if(urlpatharray[1] === "master"){
+      //readableイベントが発火したらデータにリクエストボディのデータを追加
+ 	    req.on('readable', function(chunk) {
+ 		    data += req.read() || '';
+ 		});
+ 
+ 	    //リクエストボディをすべて読み込んだらendイベントが発火する。
+ 	    req.on('end', function() {
+        data=JSON.stringify(data);
+        console.log("data=",data);
+         // ファイル読み込み
+         var jstask = require('./json.js') 
+        // 外だしした定義の利用方法
+        jstask.dotask(urlpatharray[2],data,urlpatharray[3],function(result,err){
+            if(err){seterr(err);
+                    res.statusCode = 404;
+                    res.end(result);
+            }else{
+             console.log("json.js処理開始");;
+             res.writeHead(200, {'Content-Type': 'application/json'});
+             res.end(JSON.stringify(result));
+             console.log("json.js処理完了：result=",result)
+            }
+          });;
+            
+         });
+ 
+
+     }
      else if(ext === "css"){
-         fs.readFile(urlpath, 'UTF-8',
+         fs.readFile(urlpathrelative, 'UTF-8',
              function (err, data) {
                  res.writeHead(200,{'Content-Type': 'text/css'})
                  res.write(data);
@@ -72,7 +111,7 @@
          );
      }
      else if(ext === "png" || ext === "jpeg"){
-         fs.readFile(urlpath, 'binary',
+         fs.readFile(urlpathrelative, 'binary',
              function (err, data) {
                  res.writeHead(200,{'Content-Type': 'image/png'});
                  res.write(data, 'binary');
@@ -171,17 +210,14 @@
  	    }
  	    res.end((str));
  	} else {
- 	    res.statusCode = 404;
-         res.statusMessage = 'Not found';
- 	    res.end('NotFound');
+        throw new Error();
  	}
- }catch(e){
-    console.log(getDate()+"処理はエラーが発生しました。"+e.message);
-   // lwl.err(e.message);
-    console.log(getDate()+getCallStack()+e.stack);
- 	    res.statusCode = 404;
- 
- 	    res.end('ページが見つかりません！');
+ }catch(err){
+    console.log(getDate()+"処理はエラーが発生しました。"+err.message);
+    console.log(getDate()+getCallStack()+err.stack);
+    seterr(err);
+    res.statusCode = 404;
+    res.end(result);
  }
  
  });
