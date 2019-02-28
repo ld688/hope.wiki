@@ -1,56 +1,53 @@
  [
-   {
-     "id": "100001",
-     "name": "tora",
-     "exam": {
-       "math": 50,
-       "lang": 55
-     },
-     "grade": "e",
-     "shorik":"ins"
-   }
- ,
-   {
-     "id": "100002",
-     "name": "neko",
-     "exam": {
-       "math": 60,
-       "lang": 65
-     },
-     "grade": "d",
-     "shorik":"ins"
-   }
- ,
-   {
-     "id": "100003",
-     "name": "iru",
-     "exam": {
-       "math": 70,
-       "lang": 75
-     },
-     "grade": "c",
-     "shorik":"ins"
-   }
- ,
-   {
-     "id": "100004",
-     "name": "tori",
-     "exam": {
-       "math": 80,
-       "lang": 85
-     },
-     "grade": "b",
-     "shorik":"ins"
-   }
- ,
-   {
-     "id": "100005",
-     "name": "saru",
-     "exam": {
-       "math": 95,
-       "lang": 98
-     },
-     "grade": "a",
-     "shorik":"ins"
-   }
- ]
+  {
+    "id": "100001",
+    "name": "tora",
+    "exam": {
+      "math": 50,
+      "lang": 55
+    },
+    "grade": "e",
+    "shorik": "ins"
+  },
+  {
+    "id": "100002",
+    "name": "neko",
+    "exam": {
+      "math": 60,
+      "lang": 65
+    },
+    "grade": "d",
+    "shorik": "ins"
+  },
+  {
+    "id": "100003",
+    "name": "iru",
+    "exam": {
+      "math": 70,
+      "lang": 75
+    },
+    "grade": "c",
+    "shorik": "ins"
+  },
+  {
+    "id": "100004",
+    "name": "tori",
+    "exam": {
+      "math": 80,
+      "lang": 85
+    },
+    "grade": "b",
+    "shorik": "ins"
+  },
+  {
+    "id": "100005",
+    "name": "saru",
+    "exam": {
+      "math": 95,
+      "lang": 98
+    },
+    "grade": "a",
+    "shorik": "ins"
+  }
+
+]
