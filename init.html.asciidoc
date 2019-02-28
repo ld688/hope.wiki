@@ -100,15 +100,24 @@
          margin-right:0.1%;    /*（値）右マージンを指定する*/
      }
      .divmsgnor,.divmsgwra,.divmsgerr{
-         background-color: rgba(96,80,220,0.3);   /*赤 rgba(242,0,60,1)オレンジrgba(255,159,0,1) 青rgba(96,80,220,1)*/
          max-width:990px;        
+         margin-top:1%;    /*（値）上マージンを指定する */
+         margin-bottom:1%;  /*（値）下マージンを指定する */
+         font-size:130%;
+     }
+     .divmsgnor{
+         background-color: rgba(96,80,220,0.4);   /*赤 rgba(242,0,60,1)オレンジrgba(255,159,0,1) 青rgba(96,80,220,1)*/
+         color:rgba(96,80,220,1);    /*赤 rgba(242,0,60,1)オレンジrgba(255,159,0,1) 青rgba(96,80,220,1)*/
+ 
      }
      .divmsgwra{
+         background-color: rgba(255,159,0,0.4);   /*赤 rgba(242,0,60,1)オレンジrgba(255,159,0,1) 青rgba(96,80,220,1)*/
          color:rgba(96,80,220,1);    /*赤 rgba(242,0,60,1)オレンジrgba(255,159,0,1) 青rgba(96,80,220,1)*/
  
      }
      .divmsgerr{
-         color:rgba(231,62,1,1);    /*赤 rgba(242,0,60,1)オレンジrgba(255,159,0,1) 青rgba(96,80,220,1)*/
+         background-color: rgba(231,62,1,0.4);   /*赤 rgba(242,0,60,1)オレンジrgba(255,159,0,1) 青rgba(96,80,220,1)*/
+         color:rgba(96,80,220,1);    /*赤 rgba(242,0,60,1)オレンジrgba(255,159,0,1) 青rgba(96,80,220,1)*/
  
      }
  </style>
@@ -117,17 +126,22 @@
  <script type="text/javascript" src="./hope/js/Chart.bundle.min.js"></script>
  <script type="text/javascript">
  var xmlreq ;
+ var showretk;
  var showdata;
+ var showmsg;
  var currentbodynumber;
  window.onload= function(){
+    clearmsg();
+     //reqjsonfromfile("hope/json/init.json");
+ };
+ function clearmsg(){
      window.document.getElementById("divmsgnor").innerHTML = "";
      window.document.getElementById("divmsgwra").innerHTML = "";
      window.document.getElementById("divmsgerr").innerHTML = "";
-     //reqjsonfromfile("hope/json/init.json");
- };
+ }
  
  function reqjsonfromfile(filepath){
- 
+    try{
      xmlreq = new XMLHttpRequest();//ここはcallback関数使えない
      //xmlreq = createXMLHttpRequest(setjsontoobj);//ここはcallback関数使える
      xmlreq.onreadystatechange = function() {               // XMLHttpRequest オブジェクトの状態が変化した際に呼び出されるイベントハンドラ
@@ -135,8 +149,7 @@
          	showdata = JSON.parse(xmlreq.responseText,"utf-8");
              if(typeof(showdata) != undefined && showdata != null && showdata.length>0 ){
                  if(showdata.length>=1){
- //                    setjsontohead();
-                     setjsontobody(1);
+                     setvaluejsontobody(1);
                  }
  
              } 
@@ -146,122 +159,92 @@
      };
          xmlreq.open("GET",filepath,false);
          xmlreq.send(null);
- 
+     }catch(err){seterrmsg(err);}
  }
  
+ function setmsg(){
+    clearmsg();
+       if(showretk=="N"){
+           document.getElementById("divmsgnor").innerHTML = showmsg;
+        }else if(showretk=="W"){
+           document.getElementById("divmsgwra").innerHTML = showmsg;
+        }else if(showretk=="E"){
+           document.getElementById("divmsgerr").innerHTML = showmsg;
+        } 
+}
+
+ function seterrmsg(err){
+    clearmsg();
+   document.getElementById("divmsgerr").innerHTML = "データ不備がありました。システムサポーターにご連絡ください。email:supporter@jsst.eek.jp";
+   document.getElementById("divmsgerr").innerHTML +="<br>".concat(err.message);
+    setnexprebtn(0);
+
+}
+
+ function reqjsonfromurl(url){
+   try{
+     xmlreq = new XMLHttpRequest();//ここはcallback関数使えない
+     // form 要素にアクセスしなければなりません
+    var form = document.getElementById("frmman"); 
+
+      // FormData オブジェクトと form 要素を紐づけます
+    var formdata  = new FormData(form);
+
+     //xmlreq = createXMLHttpRequest(setjsontoobj);//ここはcallback関数使える
+     xmlreq.onreadystatechange = function() {               // XMLHttpRequest オブジェクトの状態が変化した際に呼び出されるイベントハンドラ
+         if(xmlreq.readyState == 4 && xmlreq.status == 200){   // サーバーからのレスポンスが完了し、かつ、通信が正常に終了した場合
+            var resarray=JSON.parse(xmlreq.response,"utf-8");
+            showretk=resarray.retk;
+            showmsg=resarray.retmsg;
+            setmsg();
+         	showdata = resarray.retdata;
+             if(typeof(showdata) != undefined && showdata != null && showdata.length>0 ){
+                 if(showdata.length>=1){
+                     setvaluejsontobody(0);
+                 }else{
+                     setvaluejsontobody(0);
+                 }
  
- function getvaluefromobjarray(pobj,pindexnumber,pelempr){
+             }else{
+                 setvaluejsontobody(0);
+             } 
+        }else{
+            document.getElementById("divmsgnor").innerHTML = "Loading...";
+        }
+     };
+         xmlreq.open("POST",url,false);
+         xmlreq.send(formdata);
+   }catch(err){
+        seterrmsg(err);
+    }
+ } 
+
+
+ function setvalueandcssfromobjarray(pobj,pindexvalue,pindexcss,pelempr){
+     var obj=pobj;
+     var elempr=pelempr;
+     var indexcss=pindexcss;
+     var indexnumber=pindexvalue;
+    try{
+     setvalueandcssforobject(obj[indexnumber],obj[indexcss],elempr);
+   }catch(err){throw err;}
+ }
+ 
+ function setvaluefromobjarray(pobj,pindexnumber){
      var obj=pobj;
      var indexnumber=pindexnumber;
-     var elempr=pelempr;
-     var indexdatacss=2;//0:タイトル名称、1:タイトル仕様　2:データ仕様 3:データスタート
-     //headか、bodyかのindexcss判定
-     //headの場合
-     if(indexnumber==0){
-         indexcss=1;
-     //dataの場合
-     }else{
-         indexcss=indexdatacss;;
-         indexnumber=indexdatacss+pindexnumber;
-     }
- 
-     setvalueandcssforobject(obj[indexnumber],obj[indexcss],elempr);
- 
- /*
- //再帰使用しないロジック：苦労したので、記念するために残っています。
-     if(typeof(dovar) == "undefined"){
-         dovar=false;
-     }
-     if(typeof(docss) == "undefined"){
-         docss=false;
-     }
-     if(typeof(cssarray) == "undefined"){
-         cssarray="";
-     }
-     if(typeof(idstring) == "undefined"){
-         idstring="";
-     }
-     if(typeof(idstringpre) == "undefined"){
-         idstringpre="";
-     }
- 
-     //オブジェクトであるかを判定。1回だけループ
-     for(var i=0;obj instanceof Object == true && i<1;i++){
-         //配列であるかを判定
-         if(obj instanceof Array==true){
-             var keys = Object.keys(obj[indexnumber]);
-         //配列以外
-         }else{
-             var keys = Object.keys(obj);
-         }
-         //取得したキー集合ごとにループ
-         for (var m = 0; m < keys.length; m++){
-             keystring=keys[m];
-                 countstring=keys.length;
-                 countthis=countstring;
-                 idstring=keystring;
-             //配列の場合
-             if(obj instanceof Array==true ){
-                 //キー対応する値を取得
-                 valuecss=obj[indexcss][keystring];
-                 valuevar=obj[indexnumber][keystring];
-                 //オブジェクトの場合、再取得
-                 if(typeof(valuecss)=="object"){docss=true;getvaluefromobjarray(valuecss,indexnumber,elempr);docss=false;}
-                 if(typeof(valuevar)=="object"){dovar=true;getvaluefromobjarray(valuevar,indexnumber,elempr);dovar=false;}
-             //配列以外、かつオブジェクトの場合
-             }else if(obj instanceof Object==true){
-                 //キー対応する値を取得
-                 if(docss==true){
-                     valuecss=obj[keystring];
-                     //オブジェクトの場合、再取得
-                     if(typeof(valuecss)=="object"){
-                         countstring+="."+Object.keys(valuecss).length;
-                         countthis=countstring.split(".").pop();
-                         getvaluefromobjarray(valuecss,indexnumber,elempr);}
-                 }
-                 if(dovar==true){
-                     valuevar=obj[keystring];
-                 //オブジェクトの場合、再取得
-                     if(typeof(valuevar)=="object"){
-                         countstring+="."+Object.keys(valuevar).length;
-                         countthis=countstring.split(".").pop();
-                         getvaluefromobjarray(valuevar,indexnumber,elempr);}
-                 }
-             }
-             //単純要素の場合
-             if(idstring != ""  && idstring != idstringpre && typeof(valuevar)!="object"){
-                 //HTMLエレメントを設定する
-                 cssarray=valuecss.split(",");
-                 var elem = document.createElement(cssarray[0])
-                 //css仕様設定
-                 for(icss=1;icss<cssarray.length;icss++){
-                     cssarraysub=cssarray[icss].split("=");
-                     elem.setAttribute(cssarraysub[0].replace(/ /g,""),cssarraysub[1].replace(/ /g,""));
-                 }
-                 //値設定
-                 if(cssarray[0]=="input"){
-                     elem.value= valuevar;
-                 }else{
-                     elem.textContent= valuevar;
-                 }
-                 elempr.appendChild(elem);
- 
-             }
-                 idstringpre=idstring;
-                 idstring="";
-         }
-     }
- */
+    try{
+     setvalueforobject(obj[indexnumber]); 
+   }catch(err){throw err;}
  }
- 
- 
+
  //オブジェクトの値とCSSを取得して、エレメントに設定する
  //para1:pobjectvalue値のオブジェクト、para2:cssのオブジェクト、para3:親エレメント
  function setvalueandcssforobject(pobjectvalue,pobjectcss,pelempr){
  var objecta = pobjectvalue;
  var objectb = pobjectcss;
  var elempr=pelempr;
- 
+    try{
      // まずキーのgetする
      var keys = Object.keys(objecta);
  
@@ -273,7 +256,7 @@
          if(typeof valuea === "object" && typeof valueb === "object"){
               setvalueandcssforobject(valuea,valueb,elempr);
          //中身は、オブジェクトじゃない場合
-         }else{
+         }else if(typeof valuea != "undefined" && typeof valueb != "undefined"){
                  //HTMLエレメントを設定する
                  cssarray=valueb.split(",");
                  var elem = document.createElement(cssarray[0])
@@ -292,57 +275,105 @@
          }
          
      });
- 
+    }catch(err){throw err;}
  }
+
+
+ //オブジェクトの値とCSSを取得して、エレメントに設定する
+ //para1:pobjectvalue値のオブジェクト
+ function setvalueforobject(pobjectvalue){
+ var objecta = pobjectvalue;
+   try{
+     // まずキーのgetする
+     var keys = Object.keys(objecta);
+ 
+     // キー順にオブジェクトの値を比較する
+     keys.forEach(function(key){
+         var valuea = objecta[key];
+         // 中身がオブジェクトの場合は再帰呼び出しを行う
+         if(typeof valuea === "object"){
+              setvalueforobject(valuea);
+         //中身は、オブジェクトじゃない場合
+         }else if(typeof valuea != "undefined"){
+                 //HTMLエレメントを設定する
+                 var elem = document.getElementById(key.concat("1"))
+                if(elem !==null && typeof elem != "undefined"){
+                     //値設定
+                     if(elem.nodeName=="INPUT"){
+                         elem.value= valuea;
+                     }else{
+                         elem.textContent= valuea;
+                     }
+                }
+         }
+         
+     });
+   }catch(err){throw err;}
+ }
+
  
  function setjsontohead(){
      idstring="";
      idstringpre="";
      valuevar="";
      valcss="";
+    try{
      //リストを書き換えるイメージ
      var divhead = document.getElementById('divhead');
      //要素をすべて消す
      while (divhead.firstChild) divhead.removeChild(divhead.firstChild);
  
-     getvaluefromobjarray(showdata,0,divhead);
- 
- /*
-       document.getElementById("id").innerText=showdata[0].id;
-       document.getElementById("name").innerText=showdata[0].name;
-       document.getElementById("exam.math").innerText=showdata[0].exam.math;
-       document.getElementById("exam.lang").innerText=showdata[0].exam.lang;
- */
+     setvalueandcssfromobjarray(showdata,0,1,divhead);//valueのindex:0 cssのindex:1
+
        document.getElementById("divmsgnor").innerHTML = "jsonデータ取得完了しました。";
        document.getElementById("divmsgnor").innerHTML += "setjsontohead実行しました。";
-     
- 
+ //次へ、前へボタン表示非表示設定
+     setnexprebtn(0);
+   }catch(err){seterrmsg(err);throw err;}
  }
  
- function setjsontobody(n){
+ function setjsontobody(){
      idstring="";
      idstringpre="";
      valuevar="";
      valcss="";
-     if(n == undefined || n<1){n=1;}
- 
-     if(showdata.length>n && n>0){
+    try{
      //リストを書き換えるイメージ
      var frmmain = document.getElementById('frmman');
      //要素をすべて消す
      while (frmmain.firstChild) frmmain.removeChild(frmmain.firstChild);
  
-     getvaluefromobjarray(showdata,n,frmmain);
-     currentbodynumber=n;
- /*
-       document.getElementById("id1").innerText=showdata[n].id
-       document.getElementById("name1").innerText=showdata[n].name
-       document.getElementById("exam.math1").innerText=showdata[n].exam.math
-       document.getElementById("exam.lang1").innerText=showdata[n].exam.lang
- */
-       document.getElementById("divmsgnor").innerHTML = "jsonデータ取得完了しました。";
-       document.getElementById("divmsgnor").innerHTML += "&nbsp;setjsontobody実行しました。";
-     }
+     setvalueandcssfromobjarray(showdata,2,3,frmmain);//valueのindex:2 cssのindex:3
+ //次へ、前へボタン表示非表示設定
+     setnexprebtn(0);
+   }catch(err){seterrmsg(err);throw err;}
+ }
+ 
+ function setvaluejsontobody(n){
+     idstring="";
+     idstringpre="";
+     valuevar="";
+     valcss="";
+    try{
+     if(n == undefined || n<0){n=0;}
+ 
+    if(showdata.length>n && n>=0){
+         setvaluefromobjarray(showdata,n);
+         currentbodynumber=n+1;
+    }else{
+         currentbodynumber=0;
+    }
+ //次へ、前へボタン表示非表示設定
+     setnexprebtn(currentbodynumber)
+   }catch(err){seterrmsg(err);throw err;}
+
+ }
+
+ //次へ、前へボタン表示非表示設定
+ //para:表示の件数目 0:非表示 1,2,3...表示第xx件
+ function setnexprebtn(pcurrentnumber){
+  var currentbodynumber=pcurrentnumber;  
+    try{
  //左へボタンの表示非表示
    if(currentbodynumber>1){
      document.getElementById('btnpre').disabled=false;
@@ -351,17 +382,19 @@
    } 
  
  //右へボタンの表示非表示
-   if(currentbodynumber<showdata.length-3){
+   if(currentbodynumber>0 && currentbodynumber<showdata.length){
      document.getElementById('btnnex').disabled=false;
    }else{
      document.getElementById('btnnex').disabled=true;
    } 
  //件数表示
- (currentbodynumber>0 && document.getElementById("id1").innerHTML !="initid")?(document.getElementById("divmsgsch").innerHTML=showdata.length-3+" 件中 "+currentbodynumber+" 件目"):"";
- }
- 
+ (currentbodynumber>0 && document.getElementById("id1").innerHTML !="initid")?(document.getElementById("divmsgsch").innerHTML=showdata.length+" 件中 "+currentbodynumber+" 件目"): document.getElementById("divmsgsch").innerHTML="";
+
+   }catch(err){throw err;}
+}
+
  function loadjson(pjson){
- 
+  try{
              if(typeof(pjson) != undefined && pjson != null && pjson.length>0 ){
                  if(typeof(pjson)=="string"){
                  	showdata = JSON.Parse(pjson,"uft-8");
@@ -370,10 +403,10 @@
                  }
                  if(showdata.length>=1){
                      setjsontohead(0);
-                     setjsontobody(1);
+                     setjsontobody(0);
                  }
              } 
- 
+    }catch(err){seterrmsg(err);throw err;}
  };
  
  
@@ -382,6 +415,7 @@
  };
  
  function createscript(jsfilename){
+    try{
      //スクリプトタグ生成
      var sc = document.createElement("script");
      sc.type = 'application/javascript';
@@ -390,25 +424,31 @@
      //生成したスクリプトタグを追加、実行
      var parent = document.getElementsByTagName("script")[0];
      parent.parentNode.insertBefore(sc,parent);
+    }catch(err){throw err;}
  
  }
  
  function tosubmit(obj){
  var formofmain= document.getElementById("frmman");
- 	if(obj.id=="btnpotsch"){
+ try{
+ 	if(obj.id=="btnall"){
  	  formofmain.method="POST";
- 	  formofmain.action="pstsch";
- 	}else if(obj.id=="btnpstint"){
+ 	  formofmain.action="master/all/101";
+ 	}else if(obj.id=="btnsel"){
  	  formofmain.method="POST";
- 	  formofmain.action="pstint";
- 	}else if(obj.id=="btnpstupd"){
+ 	  formofmain.action="master/sel/101";
+ 	}else if(obj.id=="btnins"){
  	  formofmain.method="POST";
- 	  formofmain.action="pstupd";
- 	}else if(obj.id=="btnpstdel"){
+ 	  formofmain.action="master/ins/101";
+ 	}else if(obj.id=="btnupd"){
  	  formofmain.method="POST";
- 	  formofmain.action="pstdel";
+ 	  formofmain.action="master/upd/101";
+ 	}else if(obj.id=="btndel"){
+ 	  formofmain.method="POST";
+ 	  formofmain.action="master/del/101";
  	}
-     formofmain.submit();
+     reqjsonfromurl(formofmain.action);
+    }catch(err){throw err;}
  }
  </script>
  
@@ -420,13 +460,13 @@
  <div id="divmsgerr" class="divmsgerr"></div>
  <div class="divwraptm">
  <div class="divright">
-   <input type="button" id="btnpre" class="btn"  onclick="setjsontobody(currentbodynumber-1)" value="<">
-   <input type="button" id="btnsjn" class="btn" value="全件取得" onclick=reqjsonfromfile("hope/json/init.json")>
-   <input type="button" id="btnpstsch" class="btn"  onclick="tosubmit(this)" value="検索">
-   <input type="button" id="btnpstint" class="btn"  onclick="tosubmit(this)" value="登録">
-   <input type="button" id="btnpstupd" class="btn"  onclick="tosubmit(this)" value="更新">
-   <input type="button" id="btnpstdel" class="btn"  onclick="tosubmit(this)" value="削除">
-   <input type="button" id="btnnex" class="btn"  onclick="setjsontobody(currentbodynumber+1)" value=">">
+   <input type="button" id="btnpre" class="btn"  onclick="setvaluejsontobody(currentbodynumber-2)" value="<">
+   <input type="button" id="btnall" class="btn"  onclick="tosubmit(this)" value="全件取得">
+   <input type="button" id="btnsel" class="btn"  onclick="tosubmit(this)" value="検索">
+   <input type="button" id="btnins" class="btn"  onclick="tosubmit(this)" value="登録">
+   <input type="button" id="btnupd" class="btn"  onclick="tosubmit(this)" value="更新">
+   <input type="button" id="btndel" class="btn"  onclick="tosubmit(this)" value="削除">
+   <input type="button" id="btnnex" class="btn"  onclick="setvaluejsontobody(currentbodynumber)" value=">">
  </div>
  
  </div>
