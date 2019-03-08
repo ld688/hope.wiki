@@ -4,6 +4,8 @@
  //var lwl = require('lwl');
  var server = http.createServer();
  var querystring = require('querystring'); 
+ var formidable = require('formidable');
+ var filenames="";
  //urlディスパッチャに使う
  var url = require("url");
  //結果：パラメータ１resule[0]　'N':正常 'W':警告 'E':エラー;
@@ -19,20 +21,20 @@
  var fs = require("fs");
  server.on("request",function(req, res){
  try{
-    console.log(getDate()+"リクエストがあったよfrom "+ getIpAddress(req)+" "+req.url);
+    console.log(getdate("yyyymmdd homise")+"リクエストがあったよfrom "+ getIpAddress(req)+" "+req.url);
   
     var urlpath = url.parse(req.url).path; 
     var ext=urlpath.split(".");
     ext=ext[ext.length-1];
-    console.log(getDate()+"ext ",ext);
-    console.log(getDate()+"req.url.path "+urlpath);
+    console.log(getdate("yyyymmdd homise")+"ext ",ext);
+    console.log(getdate("yyyymmdd homise")+"req.url.path "+urlpath);
     urlpathrelative=urlpath.replace("/hope","./hope");
-    console.log(getDate()+"urlpath.replace "+urlpathrelative);
-    console.log(getDate()+"urlpath === "+urlpathrelative+   "? "+(urlpath === urlpathrelative));
+    console.log(getdate("yyyymmdd homise")+"urlpath.replace "+urlpathrelative);
+    console.log(getdate("yyyymmdd homise")+"urlpath === "+urlpathrelative+   "? "+(urlpath === urlpathrelative));
     regexp=new RegExp(urlpath.split("/").join("\\/").split(".").join("\\."));
-    console.log(getDate()+"urlpath.match("+regexp+")" +"? "+(urlpath.match(regexp)));
+    console.log(getdate("yyyymmdd homise")+"urlpath.match("+regexp+")" +"? "+(urlpath.match(regexp)));
     urlpatharray=urlpath.split("/");
-    console.log(getDate()+"urlpatharray="+urlpatharray.toString());
+    console.log(getdate("yyyymmdd homise")+"urlpatharray="+urlpatharray.toString());
  
  
    //サーバーにレスポンスを返す。
@@ -80,12 +82,12 @@
  
  	    //リクエストボディをすべて読み込んだらendイベントが発火する。
  	    req.on('end', function() {
-        data=JSON.stringify(data);
-        console.log("data=",data);
+        postdata=data;
+        console.log("postdata=",postdata);
          // ファイル読み込み
          var jstask = require('./json.js') 
         // 外だしした定義の利用方法
-        jstask.dotask(urlpatharray[2],data,urlpatharray[3],function(result,err){
+        jstask.dotask(urlpatharray[1],urlpatharray[2],urlpatharray[3],postdata,function(result,err){
             if(err){seterr(err);
                     res.statusCode = 404;
                     res.end(result);
@@ -98,8 +100,85 @@
           });;
             
          });
- 
+     }
+     else if(urlpatharray[1] === "upload"){
+    // uploadの場合、inform=new formidable.ImcomingForm() ,inform.parse(req,function(err,fields,files){ファイル保存処理、RESPONSE処理など})を使う
+        inform=new formidable.IncomingForm();
+        inform.on('error', function(err) {
+                console.log("an error has occured with form upload:"+err.message+err.stack);
+                seterr(err);
+                req.resume();
+                res.statusCode = 404;
+                res.end(result);
+        });
+        filenames+=urlpatharray[3]+"/"
+        inform.on('field', function(field, value) {
+               //receive form fields here
+            console.log("field="+field);
+        });
+        inform.on('file', function(field, file) {
+            //rename the incoming file to the file's name
+                fs.rename(file.path, "./hope/data/upload/" + getdate("yyyymmddhomise") + file.name);
+        });
+        inform.on('aborted', function(err) {
+                console.log("user aborted upload:"+err.stack);
+                seterr(err);
+                req.resume();
+                res.statusCode = 404;
+                res.end(result);
+        });
+        inform.on('progress', function(bytesReceived, bytesExpected) {
+            //self.emit('progess', bytesReceived, bytesExpected)
 
+            var percent = (bytesReceived / bytesExpected * 100) | 0;
+            process.stdout.write('Uploading: %' + percent + '\r');
+        })
+        inform.on('end', function() {
+            console.log(filenames+'-> upload done');
+             result.retk="N";
+             result.retmsg=decodeURIComponent(filenames)+"ファイルアップロードしました。"
+             res.writeHead(200, {'Content-Type': 'application/json'});
+             res.end(JSON.stringify(result));
+             filenames="";
+        });
+        inform.parse(req,function(err,fields,files){
+            if(err){
+                console.log("an error has occured with form upload:",err);
+                seterr(err);
+                req.resume();
+                res.statusCode = 404;
+                res.end(result);
+            }
+        });
+
+/*
+  	    //リクエストボディをすべて読み込んだらendイベントが発火する。
+      //readableイベントが発火したらデータにリクエストボディのデータを追加
+ 	    req.on('readable', function(chunk) {
+ 		    data += req.read() || '';
+ 		});
+ 	    //リクエストボディをすべて読み込んだらendイベントが発火する。
+
+ 	    req.on('end', function() {
+        postdata=data;
+        console.log("postdata=",postdata);
+         // ファイル読み込み
+         var jstask = require('./json.js') 
+        // 外だしした定義の利用方法
+        jstask.dotask(urlpatharray[1],urlpatharray[2],urlpatharray[3],postdata,function(result,err){
+            if(err){seterr(err);
+                    res.statusCode = 404;
+                    res.end(result);
+            }else{
+             console.log("json.js処理開始");;
+             res.writeHead(200, {'Content-Type': 'application/json'});
+             res.end(JSON.stringify(result));
+             console.log("json.js処理完了：result=",result)
+            }
+          });;
+            
+         });
+*/
      }
      else if(ext === "css"){
          fs.readFile(urlpathrelative, 'UTF-8',
@@ -213,8 +292,8 @@
         throw new Error();
  	}
  }catch(err){
-    console.log(getDate()+"処理はエラーが発生しました。"+err.message);
-    console.log(getDate()+getCallStack()+err.stack);
+    console.log(getdate("yyyymmdd homise")+"処理はエラーが発生しました。"+err.message);
+    console.log(getdate("yyyymmdd homise")+getCallStack()+err.stack);
     seterr(err);
     res.statusCode = 404;
     res.end(result);
@@ -235,21 +314,51 @@
    }
  }
  
- function getDate(){
-    var d, s = "";           // 声明变量。
-    d = new Date();                           // 创建 Date 对象。
-    s += 1900+d.getYear()+ "/";                         // 获取年份。
-    s += (d.getMonth() + 1) + "/";            // 获取月份。
-    s += d.getDate() ;                   // 获取日。
-    s += " "+ d.getHours() + ":";
-    s += d.getMinutes() + ":";
-    s += d.getSeconds() + ":";
-    s += d.getMilliseconds()+" ";
-    return(s);                                // 返回日期。
+ function getdate(format){
+ try{
+    var d, ret= "";
+    d = new Date();
+    arrayweek=["sun","mon","tue","wed","thu","fri","sat"];
+    year=('0000'+d.getFullYear()).slice(-4);
+    year2=year.slice(-2);
+    month=('00'+(d.getMonth() + 1)).slice(-2);
+    date=('00'+d.getDate()).slice(-2);
+    weekindex=d.getDay();
+    week=arrayweek[weekindex]
+    hour= ('00'+d.getHours()).slice(-2);
+    minute= ('00'+d.getMinutes()).slice(-2);
+    second= ('00'+d.getSeconds()).slice(-2);
+    milisec= ('000'+d.getMilliseconds()).slice(-3);
+    if(typeof format== "undefined") return getdate("yyyymmdd homise");
+    ret=format.replace("yyyy",year).replace("yy",year2).replace("mm",month).replace("dd",date).replace("ho",hour).replace("mi",minute).replace("se",second).replace("mil",milisec).replace("wee",week);
+    return(ret);
+ }catch(err){throw err;}
  }
+
  
  function getIpAddress(req){//リモートIPアドレスを取得
  const splittedAddress = req.connection.remoteAddress.split(':');
  const ipAddress = splittedAddress[splittedAddress.length - 1];
  return ipAddress;
  }
+
+   
+ /*
+値が空( null or undefined or ''(空文字) or [](空の配列) or {}(空のオブジェクト) )を判定
+返り値 true: 空 */
+function isEmpty(val){
+
+    if ( !val ) {//null or undefined or ''(空文字) or 0 or false
+
+        if ( val !== 0 && val !== false ) {
+            return true;
+        }
+
+    }else if( typeof val == "object"){//array or object
+
+        return Object.keys(val).length === 0;
+
+    }
+
+    return false;//値は空ではない
+}
