@@ -134,11 +134,6 @@
     clearmsg();
      //reqjsonfromfile("hope/json/init.json");
  };
- function clearmsg(){
-     window.document.getElementById("divmsgnor").innerHTML = "";
-     window.document.getElementById("divmsgwra").innerHTML = "";
-     window.document.getElementById("divmsgerr").innerHTML = "";
- }
  
  function reqjsonfromfile(filepath){
     try{
@@ -161,6 +156,13 @@
          xmlreq.send(null);
      }catch(err){seterrmsg(err);}
  }
+
+ //n:標準メッセージ消す w:警告メッセージ消す e:エラーメッセージ消す
+ function clearmsg(nwe){
+     if(!nwe || nwe.indexOf("n")>=0) window.document.getElementById("divmsgnor").innerHTML = "";
+     if(!nwe || nwe.indexOf("w")>=0) window.document.getElementById("divmsgwra").innerHTML = "";
+     if(!nwe || nwe.indexOf("e")>=0) window.document.getElementById("divmsgerr").innerHTML = "";
+ }
  
  function setmsg(){
     clearmsg();
@@ -172,6 +174,20 @@
            document.getElementById("divmsgerr").innerHTML = showmsg;
         } 
 }
+
+ function setmsgs(){
+       if(showretk=="N"){
+           clearmsg("we") ;
+           document.getElementById("divmsgnor").innerHTML += showmsg + "<br>";
+        }else if(showretk=="W"){
+           clearmsg("ne") ;
+           document.getElementById("divmsgwra").innerHTML += showmsg + "<br>";
+        }else if(showretk=="E"){
+           clearmsg("nw") ;
+           document.getElementById("divmsgerr").innerHTML += showmsg + "<br>";
+        } 
+}
+
 
  function seterrmsg(err){
     clearmsg();
@@ -188,7 +204,7 @@
     var form = document.getElementById("frmman"); 
 
       // FormData オブジェクトと form 要素を紐づけます
-    var formdata  = new FormData(form);
+//    var formdata  = new FormData(form);
 
      //xmlreq = createXMLHttpRequest(setjsontoobj);//ここはcallback関数使える
      xmlreq.onreadystatechange = function() {               // XMLHttpRequest オブジェクトの状態が変化した際に呼び出されるイベントハンドラ
@@ -212,13 +228,28 @@
             document.getElementById("divmsgnor").innerHTML = "Loading...";
         }
      };
-         xmlreq.open("POST",url,false);
-         xmlreq.send(formdata);
+
+        if(form.method=="post"){
+            xmlreq.open("POST",url,false);
+            xmlreq.send(getformtojson(form));//formデータをjsonに変換//ieではArray.from(xx),reduceなど使えません
+        }else{
+            xmlreq.send(null);
+        }
    }catch(err){
         seterrmsg(err);
     }
  } 
 
+
+ function getformtojson(form){
+    var retobj={};
+    for(i=0;i<form.elements.length;i++){
+        element=form.elements[i];
+        if(element.type=="button" || element.type=="_proto_" ) continue;
+        retobj[element.name]=element.value;
+    }
+    return JSON.stringify(retobj);
+ }
 
  function setvalueandcssfromobjarray(pobj,pindexvalue,pindexcss,pelempr){
      var obj=pobj;
@@ -325,8 +356,7 @@
  
      setvalueandcssfromobjarray(showdata,0,1,divhead);//valueのindex:0 cssのindex:1
 
-       document.getElementById("divmsgnor").innerHTML = "jsonデータ取得完了しました。";
-       document.getElementById("divmsgnor").innerHTML += "setjsontohead実行しました。";
+       document.getElementById("divmsgnor").innerHTML += "初期データが表示されました。";
  //次へ、前へボタン表示非表示設定
      setnexprebtn(0);
    }catch(err){seterrmsg(err);throw err;}
@@ -388,7 +418,7 @@
      document.getElementById('btnnex').disabled=true;
    } 
  //件数表示
- (currentbodynumber>0 && document.getElementById("id1").innerHTML !="initid")?(document.getElementById("divmsgsch").innerHTML=showdata.length+" 件中 "+currentbodynumber+" 件目"): document.getElementById("divmsgsch").innerHTML="";
+ (currentbodynumber>0 && document.getElementById("id1").value !="initid")?(document.getElementById("divmsgsch").innerHTML=showdata.length+" 件中 "+currentbodynumber+" 件目"): document.getElementById("divmsgsch").innerHTML="";
 
    }catch(err){throw err;}
 }
@@ -397,7 +427,7 @@
   try{
              if(typeof(pjson) != undefined && pjson != null && pjson.length>0 ){
                  if(typeof(pjson)=="string"){
-                 	showdata = JSON.Parse(pjson,"uft-8");
+                 	showdata = JSON.parse(pjson,"uft-8");
                  }else{        
                  	showdata = pjson;
                  }
@@ -450,6 +480,77 @@
      reqjsonfromurl(formofmain.action);
     }catch(err){throw err;}
  }
+
+ var files;
+ const fileminsize=0;//bytes
+ const filemaxsize=3*1024*1024;//bytes
+ const filetotalmaxsize=10*1024*1024;//bytes
+
+ function checkfile(e){
+ ret=true;
+ clearmsg();
+    var totalsize=0;
+    files = e.target.files;
+    for(var i = 0; files && i < files.length; i++){    
+        if(!files[i] || files[i].length==0 || files[i].size<=fileminsize || files[i].size>filemaxsize){
+            showretk="E";
+            showmsg="ファイルサイズは超えました。１つ3M以内、合計10M以内のファイルを使っていください。";
+            setmsg();
+            return false;
+        }
+        file =files[i];
+        singlesize=file.size;
+        totalsize+=singlesize;
+        if(singlesize>filemaxsize){
+            showretk="E";
+            alert("3M以内サイズのファイルを使ってください。");
+            ret=false;
+            files[i]=[];
+            return false;
+        }
+        if(totalsize>filetotalmaxsize){
+            alert("合計10M以内サイズのファイルを使ってください。");
+            ret=false;
+            for(m=0;m<=i;m++){
+                files[m]=[];
+            }
+            return false;
+        }
+    }
+    return ret;
+ }
+ // ファイルコントロールでファイル選択時に呼ばれる
+ function uploadFiles(e) {
+    var xmlreq = new XMLHttpRequest();
+     xmlreq.onreadystatechange = function(){               // XMLHttpRequest オブジェクトの状態が変化した際に呼び出されるイベントハンドラ
+         if(xmlreq.readyState == 4 && xmlreq.status == 200){   // サーバーからのレスポンスが完了し、かつ、通信が正常に終了した場合
+            var resarray=JSON.parse(xmlreq.response,"utf-8");
+            showretk=resarray.retk;
+            showmsg=resarray.retmsg;
+            setmsgs();
+
+        }else{
+            document.getElementById("divmsgwra").innerHTML = "Uploading...";
+        }
+     };
+//    var files = e.target.files;
+    for(var i = 0; files && i < files.length; i++){
+        if(!files[i] || files[i].length==0 || files[i].size<=fileminsize || files[i].size>filemaxsize){
+            showretk="E";
+            showmsg="ファイルサイズは超えました。１つ3M以内、合計10M以内のファイルを使っていください。";
+            setmsg();
+            return false;
+        }
+        // ファイルをajaxでアップロード
+        filenameupload=files[i].name;
+        xmlreq.open('POST', "upload/upload/"+filenameupload);
+        xmlreq.setRequestHeader('Content-Type', 'multipart/form-data; charset=utf-8');
+        var formdata = new FormData();
+        formdata.append(filenameupload, files[i]); // ファイル情報を送信データとして設定
+        xmlreq.send(formdata);
+    }
+ }
+
  </script>
  
  
@@ -504,12 +605,12 @@
  
          <br>
          <br>
-         <input type='button' id='btnupl' name='btnupl' value="参照" class='btn'>
-         <label id='labupl' for='btnup1' name='labupl' readonly=true class='lab' >アップロード</label>
+         <input type='file' id='filsan' name='filsan' onchange="checkfile(event);" multiple value="参照" class='btn'>
+         <input type ='button' id=btnupl' name='btnupl' onclick="uploadFiles(event);" class='btn' value="アップロード">
          <br>
          <br>
-         <input type='button' id='btndow' name='btndow' value="こちらからダウンロード" class='btn'>
-         <label id='labdow' for='btndow' name='labdow'  readonly=true class='lab'>ダウンロード</label>
+         <input type='button' id='btndow' name='btndow' value="こちらからダウンロード一覧" class='btn'>
+         <div id='divdow' name='divdow'  class='divtop'>ダウンロード一覧</label>
  
  
  
