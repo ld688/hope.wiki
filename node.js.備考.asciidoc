@@ -7001,7 +7001,7 @@
  このあたりの話で言うと、僕らのバイブルであるところの『Javascript: The Good Parts』には
  new Boolean、new Number、new Stringを使ってはならない。同様に、new Objectとnew Arrayの利用も避けるべきである。
  と明記されていますね。
- ★★★★★forEach内でのcontinueとbreakの代替書き方：some関数で return false==continue;return true==break;とすればOK
+ ★★★★★keys.forEach内でのcontinueとbreakの代替書き方：keys.some関数で return false==continue;return true==break;とすればOK
  /** some内でcontinueする例 */
  let arr = ['A', 'B' ,'C', 'D', 'E', 'F'];
  arr.some(function(x){
@@ -7467,8 +7467,7 @@
  ﻿これはテキストファイルの内容です。
  このテキストファイルを3つ目のコマンドライン引数に指定してコードを実行すると正しく内容が出力されます。
  C:\work\node>node pump.js textfile.txt
- ﻿これはテキストファイルの内容です。
-
+ ﻿これはテキストファイルの内容です。 
  ■node.jsでファイルの情報を取得する
  
  作者: 山本 隆 2018年4月23日 12:20	
@@ -7516,8 +7515,7 @@
    console.log(stats.mtime);
    // 最終状態変更時刻
    console.log(stats.ctime);
- });
-
+ }); 
  ■
  オレオレ証明書を用意し Node.js で HTTPS サーバをサクッと立てる 
  
@@ -7628,8 +7626,7 @@
  exports.chain='/etc/letsencrypt/live/example.com/chain.pem';
  exports.fullchain='/etc/letsencrypt/live/example.com/fullchain.pem';
  
- /etc/letsencrypt/live配下はrootユーザでしか読み込めない設定になってるので適当になんとかすること。
-
+ /etc/letsencrypt/live配下はrootユーザでしか読み込めない設定になってるので適当になんとかすること。 
  ■ExpressでもLet's Encryptしたい
  
  Node.jsExpressHTTPS
@@ -7825,8 +7822,7 @@
  をお忘れなく。
  
  まとめ
- やっぱり素直にnginx等を利用したほうがセットアップは簡単ですが（設定ファイル書き換えで完了）、なにかの参考になれば。
-
+ やっぱり素直にnginx等を利用したほうがセットアップは簡単ですが（設定ファイル書き換えで完了）、なにかの参考になれば。 
  ■Let’s Encrypt(無料のSSL)
  Let’s Encryptとは
  Let’s Encryptとは無料で使用できるSSL証明書で、警告無しでブラウザーの表示が可能です。 証明書の申請もツールを使った自動申請ですので、SSLを導入したいサイトがネットワークにつながってれば10分程度でSSLが導入可能です。 これを使えば、もう自己署名証明書(通称:オレオレ証明書)が不要となります。 
@@ -7901,10 +7897,1241 @@
  0 2 1,10,20 * * /usr/local/bin/certbot renew
  
  #0分 3時 1,2,20日 毎月 毎曜日にApacheを再起動
- 0 3 1,10,20 * * /etc/init.d/httpd restart
-
+ 0 3 1,10,20 * * /etc/init.d/httpd restart 
  ■Express入門 (全21回) - プログラミングならドットインストール
- https://dotinstall.com/lessons/basic_expressjs
-
-
-
+ https://dotinstall.com/lessons/basic_expressjs 
+■
+ Node.js Stream を使いこなす 
+ Node.js 
+ Node.js Stream を使いこなす
+ Node.js には Stream というオブジェクトがあります。名前の通り、データストリームを扱うもので、Java や .NET にも同じようなクラスがあります。 
+ Stream オブジェクトはデータをストリームとして扱いたいということに重宝します。 
+ Stream の便利さ
+ 例えば、ファイルの内容を別のファイルにコピーする場合、以下のようにファイルを全て読み込んでから全て書き込む方法があります。後述するように問題があるのですが、コードが非常に読みやすいというメリットがあります。 
+ const text = fs.readFileSync('src.txt', 'utf8');
+ fs.writeFileSync('dest.txt', text); 
+ この方法はファイルを読み込んだり書き込んだりしている間は処理がブロッキングされてしまいます。特にウェブアプリの場合、ブロッキングされている間は他のブラウザーからの応答をさばくことができません。 
+ 非ブロッキング I/O を使ってこのように書き換えます。 
+ fs.readFile('src.txt', 'utf8', (err, data) => {
+   fs.writeFile('dest.txt', data);
+ }); 
+ 一気に読みにくくなりましたね! しかも、全てのデータを読み込んでから全てのデータを書き込むことには変わりはありませんので、2GB のテキストファイルの場合、メモリを 2GB 消費します。 
+ そこでストリームの出番です。 
+ const src = fs.createReadStream('src.txt', 'utf8');
+ const dest = fs.createWriteStream('dest.txt', 'utf8');
+ src.on('data', chunk => dest.write(chunk));
+ src.on('end', () => dest.end()); 
+ この例ではを一定量だけ読み込んでイベントを発生させています。大きなファイルでも全てを読み込むわけではないのでメモリに非常に優しいです。 
+ ただ、ちょっと見にくいですね。pipe() を使うと一気に読みやすくなります。 
+ const src = fs.createReadStream('src.txt', 'utf8');
+ const dest = fs.createWriteStream('dest.txt', 'utf8');
+ src.pipe(dest); 
+ pipe() メソッドは読み取り可能なストリームと書き込み可能なストリームを関連付けるもので、後はよしなにデータを渡してくれます。 
+ Node.js では、ここで例にあげたファイルだけでなく、いくつかのオブジェクトはこの Stream となっています。process.stdout もそうです。ファイルの内容を標準出力に出力するのもとても簡単です。 
+ const src = fs.createReadStream('src.txt', 'utf8');
+ src.pipe(process.stdout); 
+ Stream を使うとデータを流れるように扱えるのが分かります。 
+ Stream の種類
+ 一口に Stream と言っても四種類あります。
+ • stream.Readable - 読み取りだけができるストリーム
+ • stream.Writable - 書き込みだけができるストリーム
+ • stream.Duplex - 読み取りも書き込みもできるストリーム
+ • stream.Transform - 読み取ったデータを変換して出力するストリーム 
+ stream.Readable
+ 読み取りだけができるストリームです。data イベントを利用してデータを読み込みます。 
+ fs.createReadStream() や child.stdout がこれにあたります。 
+ const src = fs.createReadStream('src.txt' 'utf8');
+ src.on('data', chunk => process.stdout.write(chunk)); 
+ 
+ stream.Writable
+ 書き込みだけができるストリームです。write() メソッド を使ってデータを書き込みます。 
+ fs.createWriteStream() や child.stdin がこれにあたります。 
+ const dest = fs.createWriteStream('dest.txt');
+ dest.write('Hello!'); 
+ 
+ stream.Duplex
+ 読み取りと書き込みの両方ができるストリームです。読み取るときは stream.Readable と同じで、書き込むときは stream.Writable と同じです。 
+ TCP Socket がこれにあたります。 
+ const client = net.connect(80, 'www.yahoo.co.jp');
+ client.pipe(process.stdout);
+ client.once('connect', () => client.write('GET / HTTP/1.0\r\n\r\n')); 
+ 
+ stream.Transform
+ 変換をするためのストリームです。書き込まれたデータを変換して出力します。 
+ Crypt や 'zlib' がこれにあたります。 
+ const gzip = zlib.createGzip();
+ const src = fs.createReadStream('src.txt');
+ const dest = fs.createWriteStream('src.txt.gz');
+ src.pipe(gzip).pipe(dest); 
+ サンプルコードではひとつしか使ってませんが、変換をつなげて書くこともできます。 
+ src
+   .pipe(transformA)
+   .pipe(transformB)
+   .pipe(transformC)
+   .pipe(dest); 
+ 
+ ストリームの種類の判定
+ 読み取り可能なストリームが全て stream.Readable を継承しているというわけではないようです。instanceof で読み取り可能なストリームかどうかを判定するのは難しいです。また、stream.Duplex でも process.stdout のように読み取りができないものもあります。 
+ 自分は readable もしくは writable プロパティの値が true かどうかで判断していますが、ドキュメントにその記述が見つからないので使っていいか微妙です。 
+ さまざまな Stream
+ Stream をより便利に使うためにいろいろと紹介します。 
+ fs.createReadStream/createWriteStream
+ ファイルの入出力を扱う fs ライブラリにはストリームでファイルをオープンするメソッドが用意されています。
+ •fs.createReadStream(path[, options])
+ •fs.createWriteStream(path[, options]) 
+ 細かい説明は不要ですよね! 
+ TCP Socket
+ TCP Socket を扱う net モジュールもストリームが使えます。入出力の両方に対応しています。 
+ 以下のプログラムは Yahoo のサーバーに接続して、トップページの HTML を標準出力に出力しています。 
+ const net = require('net'); 
+ const client = net.connect(80, 'www.yahoo.co.jp');
+ client.pipe(process.stdout);
+ client.once('connect', () => client.write('GET / HTTP/1.0\r\n\r\n')); 
+ •net.Server Event: connection
+ •net.connect() 
+ http や https モジュールもストリームが使えます。 
+ child_process の stdin/stdout/stderr
+ child_process は外部プロセスを扱うことができます。その標準入出力をストリームとして扱うことができます。
+ • child.stdin - 外部プロセスの標準入力へ書き込むストリーム
+ • child.stdout - 外部プロセスの標準出力から読み取るストリーム
+ • child.stderr - 外部プロセスの標準エラー出力から読み取るストリーム 
+ サンプルコードでは ls コマンドの結果をファイルに記録しています。 
+ const ls = exec('ls');
+ const log = fs.createWriteStream('ls.txt', 'utf8');
+ ls.stdout.pipe(log); 
+ 
+ process の stdin/stdout/stderr
+ process は自身のプロセスを表す Node.js のグローバルオブジェクトです。こちらの標準入出力もストリームとして扱うことができます。
+ • process.stdin - 標準入力から読み取るストリーム
+ • process.stdout - 標準出力へ書き込むストリーム
+ • process.stderr - 標準エラー出力へ書き込むストリーム 
+ ls コマンドを実行した結果をファイルではなく標準出力に出力します。 
+ const ls = exec('ls');
+ ls.stdout.pipe(process.stdout); 
+ child_process と違い、書き込みと読み取りが反対なことに注意してください。 
+ Crypt/Zlib
+ 暗号化を行う Crypto や圧縮を行う Zlib は変換用の stream.Transfrom として利用できます。 
+ const gzip = zlib.createGzip();
+ const src = fs.createReadStream('src.txt');
+ const dest = fs.createWriteStream('src.txt.gz');
+ src.pipe(gzip).pipe(dest); 
+ UNIX でパイプをよく使っている人は解ると思いますが、変換用のストリームはとても強力で、他の書き方に比べると非常に読みやすいです。 
+ fs.createReadStream('src.txt')
+   .pipe(zlib.createGzip())
+   .pipe(crypto.createCipher('aes192', 'pass'))
+   .pipe(fs.createWriteStream('src.txt.gz.aes')); 
+ 
+ memory-streams
+ memory-streams はメモリをストリームとして扱います。Node.js の標準モジュールには、ストリームの内容をすべてメモリ上に読み取るようなオブジェクトが用意されておりません。 
+ ファイルに Hello! と書き込むサンプルコードです。 
+ const streams = require('memory-streams'); 
+ const src = new streams.ReadableStream('Hello!');
+ const dest = fs.createWriteStream('hello.txt', 'utf8');
+ src.pipe(dest); 
+ もちろん、ストリームから読み取ることもできます。 
+ const streams = require('memory-streams'); 
+ const src = fs.createReadStream('hello.txt', 'utf8');
+ const dest = new streams.WritableStream();
+ src.pipe(dest); 
+ // console.log(dest.toString()); <- ここに書いても何も出力されない
+ src.on('end', () => console.log(dest.toString())); 
+ 処理は非同期で行われるため、src.pipe(dest) の次の行ではまだストリーム処理が開始されていないことに注意してください。 
+ duplex-child-process
+ 標準モジュールの child_process に非常によく似ています。(残念ながら spawn しか使えませんが) [duplex-child-process]` は戻り値をそのままストリームとして扱うことができます。 
+ child_process を使った場合はこのように書いていました。 
+ const ls = spawn('ls');
+ const log = fs.createWriteStream('ls.txt', 'utf8');
+ ls.stdout.pipe(log); 
+ duplex-child-process ではこう書くことができます。 
+ const spawn = require('duplex-child-process'); 
+ const ls = spawn('ls');
+ const log = fs.createWriteStream('ls.txt', 'utf8');
+ // ls.stdout.pipe(log);
+ ls.pipe(log); // <- stdout が要らない 
+ stdin と stdout を結合したストリームとして扱えるため、場合によっては非常に便利です。ですが、残念ながら、stdout と stderr を結合したりはしてくれないようです。 
+ pty.js
+ pty.js は表示を持たない仮想ターミナルです。詳しい使い方はドキュメントを読んでもらうとしますが、このターミナルはそのまま読み書き可能なストリームとして扱うことができます。 
+ 以下のサンプルコードでは、bash を起動し、ls コマンドと exit コマンドを実行しています。 
+ const pty = require('pty.js');
+ const streams = require('memory-streams'); 
+ const term = pty('bash');
+ const ls = new streams.ReadableStream('ls\nexit\n');
+ term.pipe(process.stdout);
+ ls.pipe(term); 
+ 
+ wsstream
+ Node.js では比較的簡単に WebSocket を扱うことができます。ws あたりが有名だと思います。残念ながら ws はストリームではないようです。 
+ wsstream は ws を読み書き可能なストリームに変換します。 
+ サンプルコードではクライアントからの WebSocket で送信されたデータを標準出力に出力しています。 
+ const WsStream = require('wsstream'); 
+ // Express.js の初期化
+ // ... 
+ app.ws('/', (ws, req) => {
+   const stream = WsStream(ws);
+   stream.pipe(process.stdout);
+ }); 
+ 
+ おまけ
+ pty.js とブラウザー向けの仮想ターミナル xterm.js を組み合わせると、簡単にブラウザーで動くターミナルが作れます。 
+ サーバー側はこんな感じ。 
+ const pty.js = require('pty.js');
+ const WsStream = require('wsstream'); 
+ // Express.js の初期化
+ // ... 
+ app.ws('/', (ws, req) => {
+   const stream = WsStream(ws);
+   const bash = pty.spawn('bash'); 
+   bash.pipe(stream);
+   stream.pipe(bash);
+ }); 
+ クライアント側はこんな感じ。 
+ const term = new Terminal();
+ term.open(document.querySelector('#terminal'));
+ term.attach(new WebSocket('http://.../')); 
+ ストリームって素晴らしい!
+ ★アロー関数の意味：(x)=> 本体の書き方　function(x)
+ ★★★プロセス終了まえの処理
+ process.on('exit', function (code) {
+     console.log('exiting program...');
+     console.log('return code: ' + code);
+ });
+ ■手作業での XMLHttpRequest の作成
+ XMLHttpRequest は HTTP リクエストを扱うための、もっとも安全かつ頼りになる方法です。フォームデータを XMLHttpRequest で送信するには、データの適切にエンコードすることが必要です。すべてのデータは URL エンコードしなければなりません。また、フォームデータのリクエストに関する詳細を知っていることも必要です。
+ 注記: XMLHttpRequest の使用について詳しく知りたい場合に、興味を持つであろう記事が 2 つあります: AJAX の入門記事とXMLHttpRequest 自体の使用に関するより高度な記事です。
+ 先ほどの例を再構築しましょう:
+ <button type="button" onclick="sendData({test:'ok'})">Click Me!</button>1
+ このとおり、HTML はまったく変わりません。ところが、背後の JavaScript コードは完全に変わっています:
+ function sendData(data) {
+   var XHR = new XMLHttpRequest();
+   var urlEncodedData = "";
+   var urlEncodedDataPairs = [];
+   var name;
+   // data オブジェクトを、URL エンコードしたキーと値のペアの配列に変換します
+   for(name in data) {
+     urlEncodedDataPairs.push(encodeURIComponent(name) + '=' + encodeURIComponent(data[name]));
+   }
+   // キーと値のペアをひとつの文字列に連結して、Web ブラウザのフォーム送信方式に 
+   // 合うよう、エンコードされた空白をプラス記号に置き換えます。
+   urlEncodedData = urlEncodedDataPairs.join('&').replace(/%20/g, '+');
+   // データが正常に送信された場合に行うことを定義します
+   XHR.addEventListener('load', function(event) {
+     alert('Yeah! Data sent and response loaded.');
+   });
+   // エラーが発生した場合に行うことを定義します
+   XHR.addEventListener('error', function(event) {
+     alert('Oups! Something goes wrong.');
+   });
+   // リクエストをセットアップします
+   XHR.open('POST', 'http://ucommbieber.unl.edu/CORS/cors.php');
+   // フォームデータの POST リクエストを扱うために必要な HTTP ヘッダを追加します
+   XHR.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+   XHR.setRequestHeader('Content-Length', urlEncodedData.length);
+   // 最後に、データを送信します
+   XHR.send(urlEncodedData);
+ }1234567891011121314151617181920212223242526272829303132333435
+ そして、結果は以下のとおりです:
+ CodePen で開く JSFiddle で開く 
+ 注記: この種類の XMLHttpRequest の使い方は、サードパーティの Web サイトへデータを送信したい場合に同一生成元ポリシーの影響を受けやすくなります。生成元を越えるリクエストを行うには、CORS や HTTP アクセスコントロールを習熟するべきです。
+ XMLHttpRequest と FormData オブジェクトの使用
+ HTTP リクエストを手作業で構築するのはやや面倒です。幸い、最近の XMLHttpRequest 仕様の進歩によりフォームデータのリクエストを扱うための便利かつよりシンプルな方法がもたらされました。それが FormData オブジェクトです。
+ FormData オブジェクトは 2 つの方法で使用できます。伝送するデータのセットを構築するために使用したり、指定したフォーム要素によって表されるデータを取得したりするために使用でき、これによりデータをどのように送信するかを制御できます。FormData オブジェクトは "書き込み専用" のオブジェクトであり、変更はできても内容物を取り出すことはできない点は注目に値します。
+ この種類のオブジェクトの詳しい使い方は Using FormData Objects で説明しますが、ここで簡単な例を 2 つ示します:
+ 独立した FormData オブジェクトを使用する
+ <button type="button" onclick="sendData({test:'ok'})">Click Me!</button>1
+ HTML のサンプルはおわかりでしょう。
+ function sendData(data) {
+   var XHR = new XMLHttpRequest();
+   var FD  = new FormData();
+   // データを FormData オブジェクトに投入します
+   for(name in data) {
+     FD.append(name, data[name]);
+   }
+   // データが正常に送信された場合に行うことを定義します
+   XHR.addEventListener('load', function(event) {
+     alert('Yeah! Data sent and response loaded.');
+   });
+   // エラーが発生した場合に行うことを定義します
+   XHR.addEventListener('error', function(event) {
+     alert('Oups! Something goes wrong.');
+   });
+   // リクエストをセットアップします
+   XHR.open('POST', 'http://ucommbieber.unl.edu/CORS/cors.php');
+   // FormData オブジェクトを送信するだけです。HTTP ヘッダは自動的に設定されます
+   XHR.send(FD);
+ }12345678910111213141516171819202122232425
+ そして、結果は以下のとおりです:
+ ■form 要素に紐づけた FormData を使用する
+ FormData オブジェクトを <form> 要素に紐づけることもできます。これにより、フォームに含まれるデータを表す FormData をすばやく得ることができます。
+ HTML の部分はかなり典型的です:
+ <form id="myForm">
+   <label for="myName">Send me your name:</label>
+   <input id="myName" name="name" value="John">
+   <input type="submit" value="Send Me!">
+ </form>12345
+ しかし、JavaScript がフォームを乗っ取ります。
+ window.addEventListener("load", function () {
+   function sendData() {
+     var XHR = new XMLHttpRequest();
+     // FormData オブジェクトと form 要素を紐づけます
+     var FD  = new FormData(form);
+     // データが正常に送信された場合に行うことを定義します
+     XHR.addEventListener("load", function(event) {
+       alert(event.target.responseText);
+     });
+     // エラーが発生した場合に行うことを定義します
+     XHR.addEventListener("error", function(event) {
+       alert('Oups! Something goes wrong.');
+     });
+     // リクエストをセットアップします
+     XHR.open("POST", "http://ucommbieber.unl.edu/CORS/cors.php");
+     // 送信したデータは、ユーザがフォームで提供したものです
+     XHR.send(FD);
+   }
+  
+   // form 要素にアクセスしなければなりません
+   var form = document.getElementById("myForm");
+   // フォームの submit イベントを乗っ取ります
+   form.addEventListener("submit", function (event) {
+     event.preventDefault();
+     sendData();
+   });
+ });12345678910111213141516171819202122232425262728293031323334
+ そして、結果は以下のとおりです:
+ CodePen で開く JSFiddle で開く 
+ バイナリデータを扱う
+ 最後はバイナリデータについてです。ファイルウィジェットを含むフォームに紐づけた FormData オブジェクトを使用する場合、データは自動的に処理されますが、手動でバイナリデータを送信したい場合に行う追加作業がいくつかあります。
+ 現代の Web デザインではバイナリデータの提供元として考えられるものがいくつもあります: FileReader API、Canvas API、WebRTC API が一般的です。しかし残念なことに、一部の古いブラウザはバイナリデータにアクセスできなかったり、複雑な回避策が必要になったりします。古いブラウザでのバイナリデータへのアクセスは、本記事で扱う範囲を超えます。FileReader API について詳しく知りたい場合は、Web アプリケーションからファイルを扱うをご覧いただくとよいでしょう。
+ 一方、FormData をサポートするブラウザでのバイナリデータ送信はまったく難しくありません。通常は append() メソッドを使用するだけで済みます。ただし、手動でそれを行わなければならない場合は難しくなります。
+ 以下の例ではバイナリデータへのアクセスに FileReader API を使用しており、また手作業でマルチパートのフォームデータを作成しています:
+ <form id="myForm">
+   <p>
+     <label for="i1">text data:</label>
+     <input id="i1" name="myText" value="Some text data">
+   </p>
+   <p>
+     <label for="i2">file data:</label>
+     <input id="i2" name="myFile" type="file">
+   </p>
+   <button>Send Me!</button>
+ </form>1234567891011
+ ご覧のとおり、HTML はごく標準的なフォームです。不思議なところはありません。"マジック" は JavaScript コードの中にあります:
+ // DOM ノードにアクセスしたいため、
+ // ページをロードしたときにスクリプトを初期化します。
+ window.addEventListener('load', function () {
+   // この変数は、フォームデータを格納するために使用します。
+   var text = document.getElementById("i1");;
+   var file = {
+         dom    : document.getElementById("i2"),
+         binary : null
+       };
+  
+   // ファイルコンテンツへのアクセスに FileReader API を使用します。
+   var reader = new FileReader();
+   // FileReader API は非同期であるため、ファイルの読み取りが完了したときに
+   // その結果を保存しなければなりません。
+   reader.addEventListener("load", function () {
+     file.binary = reader.result;
+   });
+   // ページを読み込んだとき、すでに選択されているファイルがあればそれを読み取ります。
+   if(file.dom.files[0]) {
+     reader.readAsBinaryString(file.dom.files[0]);
+   }
+   // 一方、ユーザがファイルを選択したらそれを読み取ります。
+   file.dom.addEventListener("change", function () {
+     if(reader.readyState === FileReader.LOADING) {
+       reader.abort();
+     }
+     
+     reader.readAsBinaryString(file.dom.files[0]);
+   });
+   // sendData 関数がメインの関数です。
+   function sendData() {
+     // 始めに、ファイルが選択されている場合はファイルの読み取りを待たなければなりません。
+     // そうでない場合は、関数の実行を遅延させます。
+     if(!file.binary && file.dom.files.length > 0) {
+       setTimeout(sendData, 10);
+       return;
+     }
+     // マルチパートのフォームデータリクエストを構築するため、
+     // XMLHttpRequest のインスタンスが必要です。
+     var XHR      = new XMLHttpRequest();
+     // リクエストの各パートを定義するためのセパレータが必要です。
+     var boundary = "blob";
+     // 文字列としてリクエストのボディを格納します。
+     var data     = "";
+     // そして、ユーザがファイルを選択したときに
+     if (file.dom.files[0]) {
+       // リクエストのボディに新たなパートを作ります
+       data += "--" + boundary + "\r\n";
+       // フォームデータであることを示します (他のものになる場合もあります)
+       data += 'content-disposition: form-data; '
+       // フォームデータの名前を定義します
+             + 'name="'         + file.dom.name          + '"; '
+       // 実際のファイル名を与えます
+             + 'filename="'     + file.dom.files[0].name + '"\r\n';
+       // ファイルの MIME タイプを与えます
+       data += 'Content-Type: ' + file.dom.files[0].type + '\r\n';
+       // メタデータとデータの間に空行を置きます
+       data += '\r\n';
+       
+       // リクエストのボディにバイナリデータを置きます
+       data += file.binary + '\r\n';
+     }
+     // テキストデータの場合はシンプルです。
+     // リクエストのボディに新たなパートを作ります
+     data += "--" + boundary + "\r\n";
+     // フォームデータであることと、データの名前を示します。
+     data += 'content-disposition: form-data; name="' + text.name + '"\r\n';
+     // メタデータとデータの間に空行を置きます
+     data += '\r\n';
+     // リクエストのボディにテキストデータを置きます。
+     data += text.value + "\r\n";
+     // 完了したら、リクエストのボディを "閉じます"。
+     data += "--" + boundary + "--";
+     // データが正常に送信された場合に行うことを定義します
+     XHR.addEventListener('load', function(event) {
+       alert('Yeah! Data sent and response loaded.');
+     });
+     // エラーが発生した場合に行うことを定義します
+     XHR.addEventListener('error', function(event) {
+       alert('Oups! Something goes wrong.');
+     });
+     // リクエストをセットアップします
+     XHR.open('POST', 'http://ucommbieber.unl.edu/CORS/cors.php');
+     // マルチパートのフォームデータの POST リクエストを扱うために必要な HTTP ヘッダを追加します。
+     XHR.setRequestHeader('Content-Type','multipart/form-data; boundary=' + boundary);
+     XHR.setRequestHeader('Content-Length', data.length);
+     // 最後に、データを送信します
+     // Firefox のバグ 416178 により、send() の代わりに sendAsBinary() を使用することが必要です。
+     XHR.sendAsBinary(data);
+   }
+   // 少なくとも、フォームにアクセスしなければなりません。
+   var form   = document.getElementById("myForm");
+   // submit イベントを乗っ取ります。
+   form.addEventListener('submit', function (event) {
+     event.preventDefault();
+     sendData();
+   });
+ });123456789101112131415161718192021222324252627282930313233343536373839404142434445464748495051525354555657585960616263646566676869707172737475767778798081828384858687888990919293949596979899100101102103104105106107108109110111112113114115116117118119120
+ そして、結果は以下のとおりです:
+ CodePen で開く JSFiddle で開く 
+ 注記: 上記の例にある非標準メソッド sendAsBinary は Gecko 31 (Firefox 31 / Thunderbird 31 / SeaMonkey 2.28) で非推奨とされており、まもなく削除する予定です。代わりに、標準化されたメソッドである send(Blob data) を使用できます。 
+ おわりに
+ 対象にしたいブラウザによって、JavaScript によるフォームデータの送信は容易であったり実に困難であったりします。新しいブラウザのみを考慮するなら、とてもシンプルになるでしょう。しかし古いブラウザをサポートすることも必要なら、より複雑になります。一般的に FormData はあなたが抱えているすべての問題の答えになり、また古いブラウザ向けのポリフィルを使用することをためらうべきではありません:
+ ■
+ はじめてのNode.js：マルチプロセスアプリケーションを作成する
+ 2013年4月23日09:00 松島浩道	
+ シェア 
+ このエントリーをはてなブックマークに追加
+   
+ 　Node.jsは原則としてシングルスレッドで動作する。そのため、多くのリソースを消費するプログラムでは、リクエストを受信してからレスポンスを返すまでの遅延が大きくなってしまう可能性がある。このような場合、複数のプロセスでプログラムを実行し、リクエストを振り分けることでサーバーのCPUリソースをより効率良く利用できる可能性がある。今回はNode.jsで複数プロセスを利用するための方法を紹介する。
+ 
+ 【連載】はじめてのNode.js
+ •第1回：Node.jsのイベントシステムを知る
+ •第2回：Node.js内でバイナリデータを扱うための「Buffer」クラス
+ •第3回：Node.jsアプリケーションのデバッグ
+ •第4回：マルチプロセスアプリケーションを作成する
+ 本記事について
+  
+ 　本記事は、3月13日にソフトバンク クリエイティブより発売された書籍「はじめてのNode.js －サーバーサイドJavaScriptでWebアプリを開発する－」から、「第14章 複数のプロセスを利用するアプリケーションを作る」の一部を抜き出し再構成したものです。
+ 　出版社ページ / Amazon.co.jpの商品ページ
+ 　大型本: 384ページ、価格：3,045円（税込）、ISBN: 978-4797370904
+ Node.jsで複数プロセスを利用するアプリケーションを作る
+ 　Node.jsでは通常、1つのスレッドですべての処理を実行する。そのため、プログラム中にCPUリソースを大きく消費するような個所があった場合、それ以外の処理がその影響を受ける可能性がある。たとえばサーバーアプリケーションにおいてクライアントからのリクエストを受けてイベントが発生しても、そのイベントハンドラは即座に呼び出されるわけではなく、そのときに実行されている処理が完了した段階で次のイベントハンドラが実行される。たとえば実行開始から実行終了まで10秒かかるような処理を実行している場合、その10秒間はほかのイベントを一切処理できないのである。
+ 　また、近年では複数コア・複数CPUを搭載するサーバーが一般的になっており、多くのサーバーソフトウェアでは複数のスレッドやプロセスでリクエストを処理することでCPUリソースをより活用できるようにしている。Node.jsはマルチスレッドによる処理はサポートしていないものの、複数のプロセスを利用した処理についてはサポートされている。複数のプロセス間でメモリ空間を共有することはできないものの、独自のプロセス間通信機構によって情報をやり取りしたり、ポートやソケットを共有してリクエストを複数プロセスで分散処理することが可能だ。これにより、複数のCPUやコアを有効に活用することができる。以下では、Node.jsで子プロセスを生成したり、プロセス間で情報のやり取りを行う方法について紹介する。
+ 子プロセスとしてNode.jsモジュールを実行する
+ 　Node.jsのコアモジュールであるchild_processモジュールでは、子プロセスを生成するための関数が提供されている。これを利用することで、子プロセスを生成して任意のコマンドを実行したり、指定したNode.jsモジュールを子プロセスで実行させることができる
+ 　child_process.fork関数は、子プロセスとして指定したNode.jsモジュールを実行する関数だ。
+ child_process.fork(modulePath, [args], [options])
+ 　modulePath引数には子プロセスとして実行するモジュールのパス名を、args引数には実行時に与えるコマンドライン引数を、options引数にはオプション設定を格納したオブジェクトを指定する。options引数で設定できるプロパティは表1のとおりだ。
+ 表1 child_process.fork関数のoptions引数で指定できるオプション
+ オプション名
+ 説明
+ cwd 子プロセスのカレントディレクトリ 
+ env 子プロセスに与える環境変数を格納したオブジェクト 
+ encoding 標準出力および標準エラー出力のエンコーディング。デフォルトは’utf8′ 
+ 　また、関数の戻り値としてはchild_process.ChildProcessクラスのインスタンスを返す。
+ 　child_process.fork関数は実行されるとNode.jsの新たな実行インスタンスを作成して指定したモジュールを実行する。このとき、標準入出力は子プロセスと親プロセスで共有して利用される。なお、モジュールの実行開始までには30ミリ秒ほどが必要で、またメモリも各プロセスごとに最低でも10MB程度が必要となる。そのため、多数のプロセスを生成して利用するのは現実的ではない。また、プロセス間での変数の共有などは行われない。ただし、後述するIPC機構を利用してプロセス間でメッセージを送信しあうことは可能だ。
+ 子プロセスと通信を行う——child_process.ChildProcessクラス
+ 　さて、child_processモジュールで定義されているchild_process.ChildProcessクラスについてもう少し詳しく解説をしておこう。child_process.ChildProcessクラスでは表2のプロパティや表3のメソッド、そして表4のイベントが定義されている。
+ 表2 child_process.ChildProcessクラスで定義されているプロパティ
+ プロパティ名
+ 型
+ 説明
+ stdin Writable Stream 子プロセスの標準入力にアクセスするためのストリームオブジェクト。標準入力が親プロセスと共有される場合はundefinedに設定される 
+ stdout Readable Stream 子プロセスの標準出力にアクセスするためのストリームオブジェクト。標準出力が親プロセスと共有される場合はundefinedに設定される 
+ stderr Readable Stream 子プロセスの標準エラー出力にアクセスするためのストリームオブジェクト。標準エラー出力が親プロセスと共有される場合はundefinedに設定される 
+ pid 整数 子プロセスのプロセスID（PID） 
+ 表3 child_process.ChildProcessクラスで定義されているメソッド
+ メソッド名
+ 説明
+ kill([signal] 子プロセスに対しsignal引数で指定したシグナルを送信する。signal引数が省略された場合、SIGTERMシグナルが送信される 
+ send(message, [sendHandle]) 子プロセスに対しIPCを使ってメッセージを送信する 
+ disconnect() 子プロセスとのIPC接続を切断する 
+ 表4 child_process.ChildProcessクラスで定義されているイベント
+ イベント名
+ イベントハンドラに与えられる引数
+ 説明
+ exit (code, signal) 子プロセスが終了したときに発生する。code引数にはその終了コードが、外部からシグナルを受信して終了した際にはsignal引数にそのシグナル名が格納される 
+ close なし 子プロセスの標準入出力が閉じられたときに発生する 
+ disconnect なし disconnectメソッドでIPC接続が切断されたときに発生する 
+ message (message, sendHandle) sendメソッドでメッセージが送信されたときに発生する。message引数には送信されたメッセージが、sendHandle引数にはsendメソッドで指定されたハンドルオブジェクトが格納される 
+ 　ここで、特に説明が必要なのはsendメソッドおよびmessageイベントだろう。sendメソッドでは、message引数で指定した任意のメッセージを子プロセスに送信するものだ。子プロセスはメッセージを受け取ると、processオブジェクトでmessageイベントが発生し、そのイベントハンドラにメッセージが渡される。また、このときsendHandle引数を使ってnet.Server型のオブジェクト、もしくはnet.Socket型のオブジェクトを親プロセスに送信することもできる。これを利用することで、サーバーの待ち受けを親プロセスで行い、リクエストの処理は子プロセスで行う、といった処理が実現できる。
+ 送信できるメッセージに関する制限
+ ただしNode.jsは「{cmd: ‘NODE_foobar’}」のようなcmdプロパティを持ち、かつその値が’NODE_’で始まるようなメッセージを内部的に利用する。そのため、このようなメッセージの送信は避けることが好ましい。 
+ 　いっぽう、子プロセスではprocess.sendメソッドを使って親プロセスにメッセージを送信できる。
+ process.send(message, [sendHandle])
+ 　process.sendメソッドに与えられる引数は、child_process.ChildProcessクラスのsendメソッドに与えられる引数と同一だ。process.sendメソッドが実行されると、その親プロセス内で対応するchild_process.ChildProcessクラスのインスタンスでmessageイベントが発生し、イベントハンドラにメッセージなどが与えられる。
+ 複数プロセスを使ったサーバーを実装する
+ 　前述のように、child_process.ChildProcessクラスのsendメソッドではsendHandle引数を使ってnet.Server型のオブジェクトやnet.Socket型のオブジェクトを子プロセスに送信することで、あたかも複数のプロセス間でオブジェクトを共有しているかのように利用できる。
+ 　たとえばnet.Server型オブジェクトを複数プロセスで共有している状態でそのサーバーへの接続が行われると、その接続はオブジェクトを共有しているプロセスのどれか1つに振り分けられ、そのプロセスでのみイベントが発生する。たとえば以下のserver.js（リスト1）は、親プロセスと1つの子プロセスを使って8080版ポートへのHTTPリクエストを処理するものだ。
+ リスト1 server.js
+ var net = require('net');
+ var http = require('http');
+ var child_process = require('child_process');
+ var child = child_process.fork('child.js');
+ var server = net.createServer();
+ server.listen(8080, '127.0.0.1', function () {
+   child.send('server', server);
+   console.log('create parent server...');
+   var httpServer = http.createServer();
+   httpServer.on('request', function (request, response) {
+     console.log('processed by parent: ' + request.url);
+     response.writeHead(200);
+     response.write('processed by parent');
+     response.end();
+   });
+   httpServer.listen(server);
+ });
+ 　まず親プロセス（server.js）ではchild_process.fork関数を使ってchild.jsというモジュールを子プロセスで実行するとともに、8080番ポートで待ち受けを行うnet.Server型のserverオブジェクトを作成し、そのオブジェクトを子プロセスに’server’というメッセージとともに送信している。続いてhttp.Serverクラスのインスタンスをを作成し、serverオブジェクトを使ってHTTPでの待ち受けを行わせている。このHTTPサーバーはリクエストを受け付けると「processed by parent」という文字列をレスポンスとして返すとともに、コンソールに同様の文字列を表示するようになっている。
+ 　また、子プロセスとして実行させるchild.jsモジュールはリスト2のようになる。
+ リスト2 child.js
+ var http = require('http');
+ process.on('message', function (msg, server) {
+   if (msg === 'server') {
+     console.log('create child server...');
+     var httpServer = http.createServer();
+     httpServer.on('request', function (request, response) {
+       console.log('processed by child: ' + request.url);
+       response.writeHead(200);
+       response.write('processed by child');
+       response.end();
+     });
+     httpServer.listen(server);
+   }
+ });
+ 　child.jsモジュールでは親プロセスから’server’というメッセージとともにserverオブジェクトを受け取るようになっている。続いてhttp.Serverクラスのインスタンスを作成し、受け取ったserverオブジェクトを使って待ち受けを行わせている。このHTTPサーバーではリクエストを受け付けると「processed by child」という文字列をレスポンスとして返すとともに、コンソールに同様の文字列を表示するようになっている。
+ 　このアプリケーションを実行した状態でpsコマンドでプロセスを確認すると、次のように2つのnodeプロセスが実行されていることが分かる。
+ ★★★★★
+ ■
+ JavaScriptの同期、非同期、コールバック、プロミス辺りを整理してみる
+ JavaScriptcallbackpromise非同期処理es6
+ 
+ 
+ 
+ 対象
+ このあたりの理解があいまいな方：
+ •JavaScriptは非同期で処理できる！？
+ •並行処理と非同期処理って同じ！？
+ •そもそも同期と非同期って何が違う！？
+ •非同期の結果はコールバックで受け取る！？
+ •コールバックを多用するとコールバック地獄に陥る！？
+ •Promiseを使うとコールバック地獄を回避できる！？
+ JavaScriptの基礎
+ 大前提として、JavaScriptはシングルスレッドで動いています。
+ これはつまり、JavaScriptは並行処理はできないということです。
+  同期であろうと非同期であろうと2つ以上の処理を同時に行なうことはできません。
+ JavaScriptでは、キューに登録された関数が順番にひとつずつ実行されていきます。
+ でもキューに登録される順番が同期であったり非同期であったりします。
+ JavaScript以外（例えばデータベース等）に仕事を任せてる間、その処理を待たないで次へ進めるという意味で非同期なのです。
+ まとめると、
+ • JavaScriptは並列処理できない：１度に１つの仕事しかできない。
+ • JavaScriptは非同期処理できる：誰か（DB等）に仕事を任せている間に自分の他の仕事を進めることができる
+ 同期処理の基礎
+ 簡単な同期処理をひとつ見てみましょう。
+ console.log(1);
+ console.log(2);
+ console.log(3);
+ ログを3つ表示するだけのシンプルな処理です。
+ 3つの関数はlog(1)、log(2)、log(3)の順にキューに登録されます。
+ そしてこの順番に実行されていくので、ログはこんな感じになります。
+ 1
+ 2
+ 3
+ このように上から順にキューに登録していく処理を同期処理といいます。
+ プログラムの基本です。
+ 非同期処理の基礎
+ 次は簡単な非同期処理を3つ見てみましょう。
+ 1つ目はこれです。
+ console.log(1);
+ setTimeout(function(){console.log(2)}, 1000);
+ console.log(3);
+ この場合、log(1)、setTimeout(〜略〜)、log(3)の順にキューに登録されます。
+ なので最初にlog(1)が実行され、ログに1が表示されます。
+  次にsetTimeout(〜略〜)が実行され、タイマーにlog(2)が登録されます。
+  続いてlog(3)が実行され、ログに3が表示されます。
+ ここまでは同期処理です。
+ そしてタイマーにlog(2)が登録されてから1000ミリ秒後にlog(2)がキューに登録されます。
+ log(2)は最初の3つの関数とは独立してキューに登録されるので、これは非同期処理です。
+ そしてlog(2)が実行されるので、ログはこんな感じになります。
+ 1
+ 3
+ 2
+ 今回、関数setTimeoutに無名関数function(){console.log(2)}を渡しました。
+ このように、ある関数Aの引数に別の関数Bを渡し、AからBを呼び出すことをコールバックといいます。
+  少し脱線しますが念のため補足すると、コールバックは無名関数である必要はありません。
+  次のコードでも全く同じ結果が得られます：
+ //コールバック関数を別に定義
+ var logresult = function(){
+   console.log(2);
+ }
+ console.log(1);
+ setTimeout(logresult, 1000);
+ console.log(3);
+ 非同期処理の理解を深めるために、先ほどの例をちょっとだけ変えた次の例を考えてみましょう。
+ console.log(1);
+ setTimeout(function(){console.log(2)}, 0);
+ console.log(3);
+ 先ほどの例と違う部分は、タイマーが0ミリ秒に設定されていることです。
+  待ち時間がゼロなので、console.log(1)、console.log(2)、console.log(3)の順に実行されると勘違いしやすいです。
+ しかしあくまでlog(1)、setTimeout(〜略〜)、log(3)が順に、つまり同期的にキューに登録された後、setTimeout(〜略〜)が実行されたタイミングで、つまり非同期でlog(2)がキューに登録されるので、ログはこうなります。
+ 1
+ 3
+ 2
+ つまり、JavaScriptはsetTimeoutを使ってタイマーに仕事を任せている間に、次の自分の仕事であるconsole.log(3)を進めているということです。
+ さらに理解を深めるためにsetTimeout以外の例も見てみましょう。
+ var xhr = new XMLHttpRequest();
+ xhr.open('GET','何かのAPI');
+ xhr.send();
+ xhr.addEventListener('load', function(result){
+   console.log(1);
+ });
+ console.log(2);
+ 今度はXMLHttpRequest()を使って通信しています。
+ この場合、まずはopen()、send()、addEventListener()、log(2)が順に（同期的に）キューに登録されます。
+ そしてaddEventListener()でloadイベントが発生した時点でlog(1)がキューに登録されます。
+ これはその前の一連の関数とは関係ないタイミングでキューに登録されるので非同期です。
+  関数はキューに登録された順番にひとつずつ実行されていくので、ログはこうなります。
+ 2
+ 1
+ つまり、JavaScriptはXMLHttpRequestを使って外部と通信している間に、次の自分の仕事であるconsole.log(2)を進めているということです。
+  非同期のメリットは、JavaScriptのスレッドでやらなくても良い仕事を外部にやらせてる間にJavaScriptのスレッドが自分の仕事を進められることです。
+ JavaScriptのスレッドでやらなくても良い仕事というのはたくさんあります。
+  今回の1つめや2つめのようなタイマー処理だったり、3つめのようなHTTP通信であったり、他にはDB周りの処理だったりです。
+ 同期処理を行なう関数を作る
+ 先ほどはconsole.log()という与えられた関数を使いました。
+  今度は同期処理を行なうオリジナルの関数を作ってみましょう。
+ 150円のリンゴを買ったときのおつりを計算して返すだけのシンプルな関数です：
+ var syncBuyApple = function(payment){
+   if(payment >= 150){
+     return {change:payment-150, error:null};
+   }else{
+     return {change:null, error:150-payment + '円足りません。'};
+   }
+ }
+ 引数paymentに金額を渡すとchangeにおつりの金額、errorにnullが入ったオブジェクトを返します。
+  金額が足りない時はchangeにnull、errorにエラー文が入ったオブジェクトを返します。
+ この関数を使って500円でりんごをひとつ買ってみましょう：
+ var result = syncBuyApple(500);
+ console.log('500円払いました。');
+ if(result.change !== null){
+   console.log('おつりは' + result.change + '円です。');
+ }
+ if(result.error !== null){
+   console.log('エラーが発生しました：' + result.error);
+ }
+ おつりがあればおつりを、エラーがあればエラーをログに表示します。
+  次の非同期の場合と比較するためにエラー処理までちゃんと書いておきます。
+ 500円払った場合はのログはこうなります。
+ 500円払いました。
+ おつりは350円です。
+ 500円支払っておつりを計算して結果を表示するまですべて同期処理です。
+ 同期処理を複数行なう
+ 同期処理でりんごを買う関数syncBuyAppleを使って、今度は500円でりんごを4つ続けて買ってみましょう：
+ var result1 = syncBuyApple(500);
+ if(result1.change !== null){
+   console.log('1つ目のおつりは' + result1.change + '円です。');
+ }
+ if(result1.error !== null){
+   console.log('1つ目でエラーが発生しました：' + result1.error);
+ }
+ var result2 = syncBuyApple(result1.change);
+ if(result2.change !== null){
+   console.log('2つ目のおつりは' + result2.change + '円です。');
+ }
+ if(result2.error !== null){
+   console.log('2つ目でエラーが発生しました：' + result2.error);
+ }
+ var result3 = syncBuyApple(result2.change);
+ if(result3.change !== null){
+   console.log('3つ目のおつりは' + result3.change + '円です。');
+ }
+ if(result3.error !== null){
+   console.log('3つ目でエラーが発生しました：' + result3.error);
+ }
+ var result4 = syncBuyApple(result3.change);
+ if(result4.change !== null){
+   console.log('4つ目のおつりは' + result4.change + '円です。');
+ }
+ if(result4.error !== null){
+   console.log('4つ目でエラーが発生しました：' + result4.error);
+ }
+ 単調ですが、ネストが浅い（インデントが高々1段）ので読みやすいということを覚えておいて下さい。
+ ちなみにログはこうなります。
+ 1つ目のおつりは350円です。
+ 2つ目のおつりは200円です。
+ 3つ目のおつりは50円です。
+ 4つ目でエラーが発生しました：100円足りません。
+ ここまでは問題ないと思います。
+  問題は次の非同期の場合です。
+ 非同期処理を行なう関数を作る（コールバック版）
+ 同じく、150円のリンゴを買う関数を作りましょう。
+ こんどはreturnではなく1秒後にコールバックでおつりを受け取ります：
+ //150円のりんごを１つ買う関数
+ //第一引数に支払い金額
+ //第二引数にコールバック関数
+ //おつりを計算してコールバック関数に渡す
+ var asyncBuyApple = function(payment, callback){
+   setTimeout(function(){
+     if(payment >= 150){
+       callback(payment-150, null);
+     }else{
+       callback(null, '金額が足りません。');
+     }
+   }, 1000);
+ }
+ 念のため補足しておくと、callbackは引数なので好きな名前をつけて構いません。
+ では、この関数を使って500円でりんごをひとつ買ってみましょう。
+ //りんごをひとつだけ買う場合
+ asyncBuyApple(500, function(change, error){
+   if(change !== null){
+     console.log('おつりは' + change + '円です。');
+   }
+   if(error !== null){
+     console.log('エラーが発生しました：' + error);
+   }
+ });
+ console.log('500円払いました。');
+ コールバックには、おつりやエラーをログに表示する無名関数を渡しています。
+ するとログはこうなります：
+ 500円払いました。
+ おつりは350円です。
+ console.log('500円払いました。')を記述している場所に注意して下さい。
+ 非同期処理を複数
+ コールバックを使った処理は、複数連なると途端に煩雑になります。
+  先ほどのコールバックでおつりを受け取る関数を使って、りんごを４つ続けて買ってみましょう：
+ //りんごをたくさん買う場合（コールバック地獄）
+ asyncBuyApple(500, function(change, error){
+   if(change !== null){
+     console.log('１回目のおつりは' + change + '円です。');
+     asyncBuyApple(change, function(change, error){
+       if(change !== null){
+         console.log('２回目のおつりは' + change + '円です。');
+         asyncBuyApple(change, function(change, error){
+           if(change !== null){
+             console.log('３回目のおつりは' + change + '円です。');
+           }
+           if(error !== null){
+             console.log('３回目でエラーが発生しました：' + error);
+           }
+         });
+       }
+       if(error !== null){
+         console.log('２回目でエラーが発生しました：' + error);
+       }
+     });
+   }
+   if(error !== null){
+     console.log('１回目でエラーが発生しました：' + error);
+   }
+ });
+ このように、コールバックを続けて行なうとネストがかなり深くなってしまいます。
+ これはコールバック地獄と呼ばれ、一般には嫌われています。
+ 非同期処理を行なう関数を作る（Promise版）
+ コールバック地獄を回避する方法として登場したのがPromiseという仕様です。
+ PromiseはES6に対応している環境ではデフォルトで使うことができます。
+  （ES5までしか対応していない環境で使う場合はbluebirdなどのライブラリが必要になります。）
+ ではPromiseを使っておつりを受け取る関数を作るとこうなります：
+ var promiseBuyApple = function(payment){
+   return new Promise(function(resolve, reject){
+     if(payment >= 150){
+       resolve(payment-150);
+     }else{
+       reject('金額が足りません。');
+     }
+   });
+ }
+ この関数はPromiseオブジェクトを返します。
+  一般に、Promiseオブジェクトのコンストラクタに渡す関数には、成功した場合に実行する関数と、失敗した場合に実行する関数を渡します。
+ この例の場合は、成功した場合にはresolve、失敗した場合にはrejectが実行されます。
+ ではこの関数を使ってりんごを買ってみましょう：
+ //りんごをひとつ買う
+ promiseBuyApple(400).then(function(change){
+   console.log('おつりは' + change + '円です');
+ }).catch(function(error){
+   console.log('エラーが発生しました：' + error);
+ });
+ 成功した場合の処理はthenメソッド、失敗した場合の処理はcatchメソッドに渡します。
+ これを使ってりんごを４つ続けて買ってみましょう：
+ //りんごをたくさん買う
+ promiseBuyApple(400).then(function(change){
+   console.log('おつりは' + change + '円です');
+   return promiseBuyApple(change);
+ }).then(function(change){
+   console.log('おつりは' + change + '円です');
+   return promiseBuyApple(change);
+ }).then(function(change){
+   console.log('おつりは' + change + '円です');
+ }).catch(function(error){
+   console.log('エラーが発生しました：' + error);
+ });
+ コールバックを使った場合と比べてかなり完結になったのが分かると思います。
+ thenメソッドが順に実行され、thenメソッドのコールバック中でreturnされた結果が次のthenメソッドのコールバックに引数として渡されます。
+ もしおつりが足りなくなればその時点でcatchメソッドが実行されます。
+ Promiseオブジェクトにはthenとcatch以外にもメソッドがあります。
+  例えばallメソッドを使えば全て成功したら次の処理へ進むとか、raceメソッドを使えばどれかひとつでも成功したら次の処理とか、そういった処理が可能になります。
+  詳しくは今更だけどPromise入門が分かりやすいです。
+ ES6で書き直す（おまけ）
+ PromiseはES6の仕様なので、ES6でも書いておきます。
+ アロー演算子が使えるのでシンプルに書けます：
+ //りんごをひとつ買う
+ promiseBuyApple(400)
+ .then(change=>console.log('おつりは' + change + '円です'))
+ .catch(error=>console.log('エラーが発生しました：' + error));
+ ////りんごをたくさん買う
+ promiseBuyApple(400).then(change=>{
+   console.log('おつりは' + change + '円です');
+   return promiseBuyApple(change);
+ }).then(change=>{
+   console.log('おつりは' + change + '円です');
+   return promiseBuyApple(change);
+ }).then(change=>{
+   console.log('おつりは' + change + '円です');
+ }).catch(error=>{
+   console.log('エラーが発生しました：' + error);
+ });
+ 
+ さいごに
+ 誤りがあれば教えて頂けると嬉しいですmm
+ ■[Node.js] フォームの送信
+    フォームで入力された値を取得してみる。
+    www/index.htmlにログイン入力フォームを用意する。こんなやつ。
+    <!DOCTYPE html>
+    <html>
+    <head>
+    	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+    	<meta charset="utf-8">
+    	<title>ログイン</title>
+    </head>
+    <body>
+    	<form method="post" action="/post">
+    	    <p>ユーザID:<input type="text" name="userid"></p>
+    	    <p>パスワード:<input type="password" name="password"></p>
+    	    <p><input type="submit"></p>
+    	</form>
+    </body>
+    </html>
+    userid、passwordをpostメソッドっで/postに送信するようになっている。
+    次にソース。
+    /// <reference path="./typings/node/node-0.11.d.ts" />
+    import http = require('http');
+    import fs = require('fs');
+    import url = require('url');
+    import querystring = require('querystring');
+    var server = http.createServer(requestServer);
+    server.listen(9999);
+ function requestServer(req:http.ServerRequest, res:http.ServerResponse):void {
+	var uri = url.parse(req.url, true);		// 第2引数trueでqueryストリングを解析する(getの時使う)
+	
+	if(uri.pathname == "/post") {
+		if(req.method.toLowerCase() === "post") {	// postメソッドなら
+			console.log("post");
+			var postString = "";
+			// 非同期でデータを読み込むようにする。
+			req.on("data", data => {
+				postString += data;
+			});
+			// 読み込み終わった場合の処理をする。
+			req.on("end", ()=> {
+				var postData = querystring.parse(postString);
+				res.writeHead(200, { "Content-Type": "text/plain" });
+				res.write("userid:" + postData["userid"] + "\n");
+				res.write("password:" + postData["password"]);
+				res.end();
+			});
+		} if(req.method.toLowerCase() === "get") {	// getメソッドなら
+			// url.parseの第2引数でqueryストリングを解析しているので
+			// uri.queryでフォーム入力した値を取得できる。
+			console.log("get");
+			res.writeHead(200, { "Content-Type":"text/plain"});
+			res.write("userid:" + uri.query["userid"] + "\n");
+			res.write("password:" + uri.query["password"]);
+			res.end();
+		} else {
+			res.writeHead(404, { "Content-Type": "text/plain" });
+			res.write("404 Not Found.");
+			res.end();
+		}
+	} else {
+		// ログインフォームのHTMLを返す。
+		console.log("etc");
+		res.writeHead(200, { "Content-Type": "text/html" });
+		fs.createReadStream("www/index.html")
+			.pipe(res);
+	}
+ }
+ ソースのコメントの通りなんで、説明は省く。
+ いや、ちょっと書いとくか。
+ req.onで"data"でデータを受信するように設定して、"end"で受信終了時の処理を書く。ここでは、"end"でuseridとpasswordを表示するようにしている。
+ getメソッドで渡す場合は、queryストリングで渡されるので、url.parseでurlを解析すればいい。
+■html5ファイル選択ボタン例
+<input type="file" id="selmulti" multiple>
+<script>
+var obj2 = document.getElementById("selmulti");
+obj2.addEventListener("change", function(evt){
+  var file = evt.target.files;
+  var num = file.length;
+  
+  for (var i = 0 ; i < num ; i++ )
+  {
+    alert(file[i].name);
+  }
+ },false);
+ </script>
+ ■フォームよるファイルアップロードの仕様
+    
+ HTMLのフォームを使ったファイルアップロードはRFC1867に従った動作をします。RFC1867は下記に記載があります。 
+ http://www.ietf.org/rfc/rfc1867.txt 
+ フォームを使ったファイルアップロードを行った際にサーバ側にどのようなデータが送られてくるのかについて、上記ページによると次のように書かれています。 
+ 下記のようなフォームからファイルをアップロードしたとします。この場合、テキストが1つとアップロードするファイルとなりますが、「file1.txt」と「file2.gif」の2つのファイルをアップロードしたとします。 
+ <form action="http://server.dom/cgi/handle"
+          enctype="multipart/form-data"
+          method="post">
+ What is your name? <input type="text" name="submitter">
+ What files are you sending? <input type="file" name="pics">
+ </form>
+ するとサーバ側には下記のようなデータが送られてきます。 
+ Content-type: multipart/form-data, boundary=AaB03x
+     --AaB03x
+     content-disposition: form-data; name="submitter"
+     Joe Blow
+     --AaB03x
+     content-disposition: form-data; name="pics"
+     Content-type: multipart/mixed, boundary=BbC04y
+         --BbC04y
+         Content-disposition: attachment; filename="file1.txt"
+         Content-Type: text/plain
+         ... contents of file1.txt ...
+         --BbC04y
+         Content-disposition: attachment; filename="file2.gif"
+         Content-type: image/gif
+         Content-Transfer-Encoding: binary
+         ...contents of file2.gif...
+         --BbC04y--
+     --AaB03x--
+ ※各行の先頭のスペースは見やすいように適当に入れてあります。 
+ 複数のデータがまとめてサーバに送られてくる場合、それぞれのデータを区別するために境界線で分けられます。境界線は「boudary=」の後に書かれたランダムな文字によって作られます。上記の場合で言えば「AbB03」と「BbC04」が境界線を表すために決められたランダムな文字列となります。 
+ その為、上記はまず大きな2つのブロックに分けられます。1つ目は次の部分です。 
+ --AaB03x
+ content-disposition: form-data; name="submitter"
+ Joe Blow
+ --AaB03x
+ 2つ目は次の部分です。 
+ --AaB03x
+ content-disposition: form-data; name="pics"
+ Content-type: multipart/mixed, boundary=BbC04y
+     --BbC04y
+     Content-disposition: attachment; filename="file1.txt"
+     Content-Type: text/plain
+     ... contents of file1.txt ...
+     --BbC04y
+     Content-disposition: attachment; filename="file2.gif"
+     Content-type: image/gif
+     Content-Transfer-Encoding: binary
+     ...contents of file2.gif...
+     --BbC04y--
+ --AaB03x--
+ 1つ目のブロックには、フォームの1番目のコントロールに入力された「名前」の値が入っています。この場合は「Joe Blow」です。2つ目のブロックにはアップロードされたファイルのデータが入っています。 
+ 今回はアップロードされたファイルが2つあったので、2つ目のブロックはさらに別の境界線によって2つのブロックに分けられています。1つ目は次の部分です。 
+ --BbC04y
+ Content-disposition: attachment; filename="file1.txt"
+ Content-Type: text/plain
+ ... contents of file1.txt ...
+ --BbC04y
+ 2つ目は次の部分です。 
+ --BbC04y
+ Content-disposition: attachment; filename="file2.gif"
+ Content-type: image/gif
+ Content-Transfer-Encoding: binary
+ ...contents of file2.gif...
+ --BbC04y--
+ こちらのブロックでは、アップロードされた2つのファイルが境界線で区切られて格納されています。 
+ このようにフォームから送られてきたデータは、境界線によって区切られ1つのまとまったデータとして送られてきます。よって送られ来たデータを処理するには境界線によって各ブロックからデータを取り出して処理すればいいわけです。 
+ このデータをブロック毎に分割してくれる処理をしてくれるのがJakarta Commons FileUploadです。 
+ ■multipart/form-data解析ミドルウエア
+ •busboy and connect-busboy
+ •multiparty and connect-multiparty
+ •formidable
+ •multer
+ •express-uploader
+new formidable.IncomingForm() でインスタンス化し、parse 関数で解析を開始します。コールバックの第2引数 fieldsには、フォームデータのキー（inputタグのname属性）と値（value値）のオブジェクトが配列で入ってきます。第3引数 files には、アップロードされたデータの情報が入ってきます。
+ ■[Node.js] モジュール&npmの基本
+ JavaScriptNode.jsnpm
+ モジュール
+ Node.jsではrequire('モジュール')という文法を使って機能拡張を行います。
+ ブラウザのJSでは<script>タグを使って外部JSを読み込んで利用する事ができますが、
+ こちらは外部ファイルを読み込んで使用するにはrequireを使用します。
+  組み込みでいくつかの コアモジュール と呼ばれるモジュール群が提供されています。
+ コアモジュールはインストール後はビルド済みのバイナリになっており、
+ いままでの記事で登場したfsやeventsはコアモジュールです。
+ ソースや一覧を確認する場合はgithubの./libを参照しましょう。
+ その１：簡単なサンプルモジュールのロード
+ 早速、自作のモジュールを作り、ロードしてみようと思います。
+  下記のような構成です。main.jsがnode_modules/my_math.jsをロードします。
+ .
+ ├── main.js
+ └── node_modules
+     └── my_math.js
+ 
+ node_modules/my_math.js
+  
+ console.log('module load!');
+ var myMath = {};
+ myMath.double = function(n) {
+   return n * 2;
+ };
+ myMath.square = function(n) {
+   return n * n;
+ };
+ module.exports = myMath;
+ 
+ main.js
+  
+ var myMath = require('my_math');
+ console.log(myMath.double(8));
+ console.log(myMath.square(8));
+ とりあえず実行してみましょう。
+ 実行結果
+  
+ $ node main.js
+ module load!
+ 16
+ 64
+ 
+ ポイント
+ require('my_math')の結果、node_modules/my_math.jsに記述されたconsole.log('module load!');が実行されます。
+ そしてmodule.exportsに代入されたオブジェクトがrequire('my_math')の戻り値として返ります。
+ ちなみにmodule.exportsに代入せずに宣言した変数や関数は外部から呼び出す事は出来ません。
+ node_modulesはマジックディレクトリです。ここに宣言されたモジュールはパスの指定を省略して検索されます。細かいルールは下記にまとめます。
+ その２：ディレクトリ形式のモジュールでもっとパッケージライクに
+ その１のファイルを指定するやり方だけではモジュールが複雑化してきた場合の整理が大変そうです。
+ そこで、構造的にモジュールを管理できるディレクトリ形式のモジュールを作ってみましょう。
+  下記のような構成です。
+ やはりmain.jsがmy_mathモジュールをロードします。
+ .
+ ├── main.js
+ └── node_modules
+     └── my_math
+         ├── index.js
+         ├── lib
+         │   └── my_math.js
+         └── package.json
+ 
+ node_modules/my_math/package.json
+  
+ {
+   "name": "my_math",
+   "version": "0.0.0",
+   "description": "",
+   "main": "index.js",
+   "scripts": {
+     "test": "echo \"Error: no test specified\" && exit 1"
+   },
+   "author": "",
+   "license": "ISC"
+ }
+ 
+ node_modules/my_math/index.js
+  
+ console.log("call index.js");
+ module.exports = require('./lib/my_math.js');
+ node_modules/my_math/lib/my_math.jsの中身はその１で登場したmy_math.jsと全く同じにします。
+ node_modules/my_math/lib/my_math.js
+  
+ console.log('module load!');
+ var myMath = {};
+ myMath.double = function(n) {
+   return n * 2;
+ };
+ myMath.square = function(n) {
+   return n * n;
+ };
+ module.exports = myMath;
+ main.jsの中身もその１で登場したmain.jsとまったく同じにします。
+ main.js
+  
+ var myMath = require('my_math');
+ console.log(myMath.double(8));
+ console.log(myMath.square(8));
+ 
+ 実行結果
+  
+ $ node main.js
+ call index.js
+ module load!
+ 16
+ 64
+ 
+ ポイント
+ main.js内のrequire('my_math');がコールされると、
+ node_modulesディレクトリからpackage.jsonが検索されます。
+ さらにpackage.jsonのmainキーの値に指定されたindex.jsが実行されます。
+  今回はお作法的にpackage.jsonには入り口としてのindex.jsを指定しています。
+ そこから外部のOSや環境に合わせたモジュールを返すようにすると環境スケールできる、という想定にしてみています。
+ それではモジュールのロードルールを下記にまとめます。
+ モジュールのロードルール
+ モジュールのローディングにはいくつかのルールがあるのでまとめておきます。
+ •.jsファイルを指定する場合は拡張子の.jsはあっても無くても良い
+ •json形式のファイルをロードする事も出来、配列内にオブジェクトとして要素が格納される
+ •ロードするファイルはパスで指定する方法と、パスを指定しない自動探索方式がある ◦パス指定は絶対パスでも相対パスでも可
+ ◦自動探索方式は下記のようなルールがある ◾カレントディレクトリのnode_modulesディレクトリから名前の合致するモジュールを探す
+ ◾カレントディレクトリにnode_modulesが存在しなければ、親ディレクトリをたどってnode_modulesディレクトリを探し、あればそこから名前の合致するモジュールを探す
+ ◾ 環境変数NODE_PATHで指定されたディレクトリから名前の合致するモジュールを探す
+ ◾ $HOME/.node_modulesディレクトリから名前の合致するモジュールを探す
+ ◾ $HOME/.node_librariesディレクトリから名前の合致するモジュールを探す
+ ◾ /usr/local/libディレクトリから名前の合致するモジュールを探す
+ •指定モジュール名にはディレクトリを指定する事ができる ◦指定ディレクトリのpackage.jsonのmainフィールドに記述されたモジュールをロードする
+ ◦ package.jsonが存在しなければindex.jsファイルをロードする
+ ◦ index.jsファイルが無ければindex.nodeファイルをロードする。無ければ例外発生。
+ 
+ npm
+ モジュールの基本は大体網羅出来ました。
+ こんどはモジュール機能に即して作られたパッケージ管理ツール npm を見て行きます。
+ npmはnode v0.6.3から標準パッケージとして提供されており、nodeインストール時に併せてインストールされます。
+ npmを使うと第三者が作成したサードパーティモジュールを使う事が出来ます。
+ npmのインストール方式には現在のプロジェクトのみで使用するローカルインストールと、PC全体で使用するグローバルインストールがあります。
+ ローカルインストール
+ さっそくサードパーティモジュールをインストールしてみましょう。
+  今回は試しにasyncという非同期の制御構造を提供してくれるモジュールを入れてみます。
+ プロジェクトディレクトリに入って下記のコマンドを実行します。
+ $ npm install async
+ npm http GET https://registry.npmjs.org/async
+ npm http 200 https://registry.npmjs.org/async
+ async@0.8.0 node_modules/async
+ node_modules/asyncディレクトリにインストールされました。
+  構成を見てみましょう。
+ .
+ └── node_modules
+     └── async
+         ├── LICENSE
+         ├── README.md
+         ├── component.json
+         ├── lib
+         │   └── async.js
+         └── package.json
+ package.jsonが存在しておりモジュールの仕組みに即していますね。
+ それではmain.jsを作成し、利用してみます。
+  配列のそれぞれの値を２乗して表示します。
+ main.js
+  
+ var async = require('async');
+ var list = [1,2,3,4,5]
+ var square = function(n, callback) { callback(null, n * n); };
+ var finish = function(err, result) { console.log(result); };
+ async.map(list, square, finish);
+ 
+ 実行結果
+  
+ $ node main.js
+ [ 1, 4, 9, 16, 25 ]
+ うまく動いてくれました。
+ グローバルインストール
+ PC全体からモジュールを使用する場合はグローバルインストールを使います。
+ やり方は-gオプションをつけます
+ sudo npm install -g async
+ Password:
+ npm http GET https://registry.npmjs.org/async
+ npm http 200 https://registry.npmjs.org/async
+ async@0.8.0 /usr/local/lib/node_modules/async
+ /usr/local/lib/node_modules/にインストールされました。
+ ここはモジュールのローディングルールでも触れた部分で、必ず参照されるディレクトリです。
+ ローカルモジュールがあればそちらが優先されますが、無ければ最終的にはココが参照されます。
+ 依存モジュールの登録
+ npm install hoge --save-dev
+ package.jsonのdevDependenciesに依存関係のあるパッケージとそのバージョンが登録されます.
+ ■PUTでアップロードする
+ 2014-01-17 17:04:53
+ テーマ：Node.js
+ POSTだけでなく、PUTリクエストを使ってファイルをアップロードすることもできる。
+ PUTリクエストでは１回のリクエストに１つのファイルしか送れないが、ファイルストリームを直接サーバに送るだけでことが済み、サーバサイドでリクエストをパースする必要がない。
+ ので、サーバサイドでの処理が楽になる。
+ HTMLファイル側でformのmethod属性をPOSTからPUTに変更するだけでこれが実現できれば良いのだが…残念ながらHTMLの基準のformではPUTメソッドを使用できない。ただし、現在策定中のXMLHttpRequest level2(xhr2)では、JavaScriptを使ってPUTメソッドでバイナリデータを送信することができる。
+ XMLHttpRequestを使ってPUTリクエストでファイルアップロードを実践してみる。
+ put_upload.htmlとserver.jsとアップロードファイルを保持するuploadsディレクトリを作成する。
+ put_upload.html
+ <html>
+ <body>
+ <form id="form">
+ 	<input type="file" id="userfile" name="userfile"><br>
+ 	<input type="submit">
+ </form>
+ <script>
+ (function(){
+ 	var userfile = document.getElementById('userfile'),
+ 	form = document.getElementById('form'),
+ 	file;
+ 
+ 	userfile.addEventListener('change',function(){
+ 		file = this.files[0];
+ 	});
+ 
+ 	form.addEventListener('submit',function(e){
+ 		e.preventDefault();
+ 		if(file){
+ 			var xhr = new XMLHttpRequest();
+ 			xhr.file = file;
+ 			xhr.open('put',window.location,true);
+ 			xhr.setRequestHeader('x-uploadedfilename',file.fileName || file.name);
+ 			xhr.send(file);
+ 			file = '';
+ 			form.reset();
+ 		}
+ 	});
+ })();
+ </script>
+ </body>
+ </html>
+ server.js
+ var http = require('http');
+ var fs = require('fs');
+ var form = fs.readFileSync('put_upload.html');
+ 
+ http.createServer(function (req,res){
+ 	if(req.method === 'GET'){
+ 		res.writeHead(200,{'Content-Type': 'text/html'});
+ 		res.end(form);
+ 	}
+ 	if(req.method === 'PUT'){
+ 		var fileData = new Buffer(+req.headers['content-length']);
+ 		var bufferOffset = 0;
+ 		req.on('data',function(chunk){
+ 			chunk.copy(fileData,bufferOffset);
+ 			bufferOffset += chunk.length;
+ 		}).on('end',function(){
+ 			var rand = (Math.random() * Math.random()).toString(16).replace('.','');
+ 			var to = 'uploads/' + rand + '-' +req.headers['x-uploadedfilename'];
+ 			fs.writeFile(to,fileData,function(err){
+ 				if(err){throw err;}
+ 				console.log('ファイルを' + to + 'に保存しました');
+ 				res.end();
+ 			});
+ 		});
+ 	}
+ }).listen(8080);
+ (put_upload.html)
+ input#userfileのchangeイベントを受け取ると、file変数でファイルポインタを取得する。そして、xhrでPUTリクエストを発行する。
+ この例では、１回のリクエストでファイルを１つだけ送信しているが、拡張して複数のファイルを非同期で一度にサーバに転送することも可能。
+ このコードではまず、ファイルを選択するinput要素にchangeイベントリスナを与えて、ユーザがファイルを選択した時点でファイルポインタを取得する。フォームがsubmitされると、デフォルトのフォームアクションを無効化して、XMLHttpRequestオブジェクトを生成しPUTリクエストをサーバに送るように設定する。また、サーバがファイル名を認識できるよう、カスタムヘッダを付与する。
+ (server.js)
+ このサーバはリクエストのdataイベントを待ち、送信されるchunkをまとめている。だたし、ここではデータ文字列を結合する方法はとっておらず、Bufferオブジェクトを生成してバッファ内でchunkを結合している。バイナリデータを取り扱う際に文字列タイプを使ってしまうと、データの結合時にデータ内容を破壊してしまうが、Bufferオブジェクトはバイナリを含めてどのようなデータタイプも取り扱うことができる。
+ リクエストのendイベントが発行されると、formidableと同様のランダムなファイル名を付与してuploadsフォルダに格納する。
