@@ -4,22 +4,30 @@
  <title>検索・登録・更新・削除のテスト</title>
  
  <style>
-     .divwraplr,.divwraptm{
+     body{
+         display:flex;
+         flex-direction:column; /*… 子要素の並ぶ向き*/
+         justify-content:center; /*… 水平方向の揃えflex-start;flex-end;space-between;space-around; */
+         max-width:990px;
+         margin-right: auto;
+         margin-left : auto;
+    }
+    .divwraplr,.divwraptm{
          display:flex;
          flex-direction:row; /*… 子要素の並ぶ向き*/
          flex-wrap:wrap; /*… 子要素の折り返し*/
-         justify-content:flex-start; /*… 水平方向の揃え*/
+         justify-content:center; /*… 水平方向の揃えflex-start;flex-end;space-between;space-around; */
          align-items:stretch; /*… 垂直方向の揃え*/
          align-content: space-around; /*… 複数行にした時の揃え*/
          flex-grow:1; /*… 子要素の伸びる比率*/
          flex-shrink:1; /*… 子要素の縮む比率*/
          flex-basis:auto; /*… 子要素のベースとなる幅の指定*/
          align-self:stretch; /*… 子要素の垂直方向の揃え*/
-         width:31%;
+         width:auto;
          height:auto;
          min-height:1%;
          min-width:1%;
-         max-width:990px;
+         max-width:auto;
          font-family: 'ＭＳ ゴシック','sans-serif','BatangChe','DotumChe','GlimChe','Terminal';
          font-size:;
          padding-top:0.1%;   /*（値）上の余白を指定する */
@@ -100,7 +108,7 @@
          margin-right:0.1%;    /*（値）右マージンを指定する*/
      }
      .divmsgnor,.divmsgwra,.divmsgerr{
-         max-width:990px;        
+         max-width:auto;        
          margin-top:1%;    /*（値）上マージンを指定する */
          margin-bottom:1%;  /*（値）下マージンを指定する */
          font-size:130%;
@@ -124,16 +132,22 @@
  
  
  <script type="text/javascript" src="./hope/js/Chart.bundle.min.js"></script>
+<script type="text/javascript" src="./hope/js/encoding.js"></script>
  <script type="text/javascript">
  var xmlreq ;
  var showretk;
  var showdata;
  var showmsg;
  var currentbodynumber;
+ var reader = new FileReader();
  window.onload= function(){
     clearmsg();
      //reqjsonfromfile("hope/json/init.json");
  };
+
+ window.onerror = function(message, file, lineNo, colNo, error){
+    seterrmsg(error);return
+ }
  
  function reqjsonfromfile(filepath){
     try{
@@ -185,7 +199,12 @@
         }else if(showretk=="E"){
            clearmsg("nw") ;
            document.getElementById("divmsgerr").innerHTML += showmsg + "<br>";
+        }else{
+           document.getElementById("divmsgnor").innerHTML += showmsg + "<br>";
+           document.getElementById("divmsgwra").innerHTML += showmsg + "<br>";
+           document.getElementById("divmsgerr").innerHTML += showmsg + "<br>";    
         } 
+      
 }
 
 
@@ -239,6 +258,190 @@
         seterrmsg(err);
     }
  } 
+
+
+ function reqdownloadfromurl(url){
+   try{
+    ext=url.replace(/.*\./,"");
+     xmlreq = new XMLHttpRequest();//ここはcallback関数使えない
+     // form 要素にアクセスしなければなりません
+    var form = document.getElementById("frmman"); 
+
+     xmlreq.onreadystatechange = function() {               // XMLHttpRequest オブジェクトの状態が変化した際に呼び出されるイベントハンドラ
+         if(xmlreq.readyState == 4 && xmlreq.status == 200){   // サーバーからのレスポンスが完了し、かつ、通信が正常に終了した場合
+            // ファイルをダウンロードする
+                var blob = xmlreq.response;
+                urlblob=window.URL.createObjectURL(blob);;
+                if (window.navigator.msSaveBlob) { 
+                    // msSaveOrOpenBlobの場合はファイルを保存または開ける
+                    window.navigator.msSaveOrOpenBlob(blob,url.replace(/.*\//,"")); 
+                } else {
+                    document.getElementById("dowtes").href = urlblob;
+                    
+                }
+                if(ext=="txt"){
+                    //テキストファイルをブラウザに読み込む
+                    reader.readAsText(blob);
+                    reader.onloadend=function(){document.getElementById("dowtxt").textContent = reader.result}
+                }else if(ext=="pdf"){
+                    document.getElementById("dowpdf").src = urlblob;
+                    document.getElementById("dowpdf1").src = urlblob;
+                }
+                else
+                {
+                    //画像ファイルurlをimgにリンク
+                    document.getElementById("dowimg").src = urlblob;
+                }
+                clearmsg();            
+              if(xmlreq.response.responseJSON){
+                var resarray=JSON.parse(xmlreq.response.responseJSON,"utf-8");
+                showretk=resarray.retk;
+                showmsg=resarray.retmsg;
+                showmsg+="senddata.bytelength="+sendlength; // 結果
+                setmsgs();
+              }
+        }else{
+            document.getElementById("divmsgnor").innerHTML = "ダウンロード中・・・・・";
+        }
+     };
+        xmlreq.open("GET",url,true);
+        xmlreq.responseType = "blob";
+        xmlreq.send(null);
+
+   }catch(err){
+        seterrmsg(err);
+    }
+ } 
+
+ var files;
+ const fileminsize=0;//bytes
+ const filemaxsize=3*1024*1024;//bytes
+ const filetotalmaxsize=10*1024*1024;//bytes
+
+ function checkfile(e){
+ ret=true;
+ clearmsg();
+    var totalsize=0;
+    files = e.target.files;
+    for(var i = 0; files && i < files.length; i++){    
+        if(!files[i] || files[i].length==0 || files[i].size<=fileminsize || files[i].size>filemaxsize){
+            showretk="E";
+            showmsg="ファイルサイズは超えました。１つ3M以内、合計10M以内のファイルを使っていください。";
+            setmsg();
+            return false;
+        }
+        file =files[i];
+        singlesize=file.size;
+        totalsize+=singlesize;
+        if(singlesize>filemaxsize){
+            showretk="E";
+            alert("3M以内サイズのファイルを使ってください。");
+            ret=false;
+            files[i]=[];
+            return false;
+        }
+        if(totalsize>filetotalmaxsize){
+            alert("合計10M以内サイズのファイルを使ってください。");
+            ret=false;
+            for(m=0;m<=i;m++){
+                files[m]=[];
+            }
+            return false;
+        }
+    }
+    return ret;
+ }
+
+ // ファイルコントロールでファイル選択時に呼ばれる
+ function uploadFiles(e) {
+ try{
+    var xmlreq = new XMLHttpRequest();
+     xmlreq.onreadystatechange = function(){               // XMLHttpRequest オブジェクトの状態が変化した際に呼び出されるイベントハンドラ
+         if(xmlreq.readyState == 4 && xmlreq.status == 200){   // サーバーからのレスポンスが完了し、かつ、通信が正常に終了した場合
+                //ファイルリセットする
+                for(i=0;i<files.length;i++){files[i]=[];}
+                document.getElementById("filsan").value = "";
+            var resarray=JSON.parse(xmlreq.response,"utf-8");
+            showretk=resarray.retk;
+            showmsg=resarray.retmsg;
+            showmsg+="senddata.bytelength="+sendlength; // 結果
+            setmsgs();
+        }else{
+            document.getElementById("divmsgwra").innerHTML = "ファイルアップロード中...";
+        }
+     };
+//    var files = e.target.files;
+
+    var senddata=null;
+    var filemode="binary";
+    var sendlength;
+    for( i = 0; !files==false && i < files.length; i++){
+        pfile=files[i];sendlength=pfile.size;
+        if(!pfile || pfile.length==0 || pfile.size<=fileminsize || pfile.size>filemaxsize){
+            showretk="E";
+            showmsg="ファイルサイズは超えました。１つ3M以内、合計10M以内のファイルを使っていください。";
+            setmsg();
+            return false;
+        }
+
+        // ファイルをajaxでアップロード
+        filenameupload=pfile.name;
+
+            reader.onload = function () {
+                senddata=reader.result;
+                sendlength=senddata.byteLength;
+                //textまたはjsonの場合、テキストファイルとして判断
+                //if(pfile.type.match(/text|json/) || pfile.name.match(/\.text|\.json|\.htm|\.log|\.js|\.css/)){
+                // 8ビット符号なし整数値配列と見なす
+                var array = new Uint8Array(senddata);
+                const encode = Encoding.detect(array);
+                // 文字コードを取得
+                    switch (Encoding.detect(array)) {
+                    case 'UTF16':
+                        // 16ビット符号なし整数値配列と見なす
+                        array = new Uint16Array(array);
+                        break;
+                    case 'UTF32':
+                        // 32ビット符号なし整数値配列と見なす
+                        array = new Uint32Array(array);
+                        break;
+                    }
+             if(pfile.type.match(/text|json/) || pfile.name.match(/\.text|\.json|\.htm|\.log|\.js|\.css/)){  
+                    filemode="utf-8";
+                   // Unicodeの数値配列に変換
+                   // var unicodeArray = Encoding.convert(array, 'UNICODE');
+                  array = Encoding.convert(array, {
+                   to: 'UNICODE',
+                   from: encode
+                 });
+                 // Unicodeの数値配列を文字列に変換
+                  array = Encoding.codeToString(array);
+                senddata=array;
+             }
+
+            }
+
+            reader.onloadend=function(){
+                xmlreq.open('POST', "upload/"+filemode+"/"+filenameupload,false);
+//                xmlreq.setRequestHeader('Content-Transfer-Encoding',filemode);
+//                xmlreq.overrideMimeType('text\/plain; charset=x-user-defined');
+//                xmlreq.setRequestHeader('Content-Length', sendlength);
+                xmlreq.send(senddata);
+            }
+            reader.readAsArrayBuffer(pfile);
+//        var formdata = new FormData();
+//        formdata.append(filenameupload, pfile); // ファイル情報を送信データとして設定
+//        xmlreq.send(formdata);
+
+
+
+
+    }
+ }catch(err){
+    seterrmsg(err);
+    return;
+ }
+}
 
 
  function getformtojson(form){
@@ -481,75 +684,10 @@
     }catch(err){throw err;}
  }
 
- var files;
- const fileminsize=0;//bytes
- const filemaxsize=3*1024*1024;//bytes
- const filetotalmaxsize=10*1024*1024;//bytes
 
- function checkfile(e){
- ret=true;
- clearmsg();
-    var totalsize=0;
-    files = e.target.files;
-    for(var i = 0; files && i < files.length; i++){    
-        if(!files[i] || files[i].length==0 || files[i].size<=fileminsize || files[i].size>filemaxsize){
-            showretk="E";
-            showmsg="ファイルサイズは超えました。１つ3M以内、合計10M以内のファイルを使っていください。";
-            setmsg();
-            return false;
-        }
-        file =files[i];
-        singlesize=file.size;
-        totalsize+=singlesize;
-        if(singlesize>filemaxsize){
-            showretk="E";
-            alert("3M以内サイズのファイルを使ってください。");
-            ret=false;
-            files[i]=[];
-            return false;
-        }
-        if(totalsize>filetotalmaxsize){
-            alert("合計10M以内サイズのファイルを使ってください。");
-            ret=false;
-            for(m=0;m<=i;m++){
-                files[m]=[];
-            }
-            return false;
-        }
-    }
-    return ret;
- }
- // ファイルコントロールでファイル選択時に呼ばれる
- function uploadFiles(e) {
-    var xmlreq = new XMLHttpRequest();
-     xmlreq.onreadystatechange = function(){               // XMLHttpRequest オブジェクトの状態が変化した際に呼び出されるイベントハンドラ
-         if(xmlreq.readyState == 4 && xmlreq.status == 200){   // サーバーからのレスポンスが完了し、かつ、通信が正常に終了した場合
-            var resarray=JSON.parse(xmlreq.response,"utf-8");
-            showretk=resarray.retk;
-            showmsg=resarray.retmsg;
-            setmsgs();
 
-        }else{
-            document.getElementById("divmsgwra").innerHTML = "Uploading...";
-        }
-     };
-//    var files = e.target.files;
-    for(var i = 0; files && i < files.length; i++){
-        if(!files[i] || files[i].length==0 || files[i].size<=fileminsize || files[i].size>filemaxsize){
-            showretk="E";
-            showmsg="ファイルサイズは超えました。１つ3M以内、合計10M以内のファイルを使っていください。";
-            setmsg();
-            return false;
-        }
-        // ファイルをajaxでアップロード
-        filenameupload=files[i].name;
-        xmlreq.open('POST', "upload/upload/"+filenameupload);
-        xmlreq.setRequestHeader('Content-Type', 'multipart/form-data; charset=utf-8');
-        var formdata = new FormData();
-        formdata.append(filenameupload, files[i]); // ファイル情報を送信データとして設定
-        xmlreq.send(formdata);
-    }
- }
+
+ 
 
  </script>
  
@@ -605,12 +743,23 @@
  
          <br>
          <br>
-         <input type='file' id='filsan' name='filsan' onchange="checkfile(event);" multiple value="参照" class='btn'>
+         <input type='file' id='filsan' name='filsan' accept='*.*' onchange="checkfile(event);" multiple value="参照" class='btn'>
          <input type ='button' id=btnupl' name='btnupl' onclick="uploadFiles(event);" class='btn' value="アップロード">
+
          <br>
          <br>
-         <input type='button' id='btndow' name='btndow' value="こちらからダウンロード一覧" class='btn'>
-         <div id='divdow' name='divdow'  class='divtop'>ダウンロード一覧</label>
+
+         <div id="divdow" class="divwaptm">
+         <a href='#'  download onclick='reqdownloadfromurl("download/download/downtest.txt")'>こちらからファイルダウンロード</a>
+            <p alt="ダウンロードファイル" id='dowtxt'></p>
+         <br><a href='#'  download onclick='reqdownloadfromurl("download/download/downtest.jpg")'>こちらから画像ダウンロード</a>
+         <br>            <img  src="#" alt="ダウンロードファイル" id="dowimg">
+         <br><a href='#'  download onclick='reqdownloadfromurl("download/download/downtest.pdf")'>こちらから画像ダウンロード</a>
+         <br>            <embed src="" id='dowpdf'></embed>
+         <br><a href='#'  download onclick='reqdownloadfromurl("download/download/downtest.pdf")'>こちらから画像ダウンロード</a>
+         <br>            <object classid="CLSID:CA8A9780-280D-11CF-A24D-444553540000" src="" id='dowpdf1'></object>
+        </div>
+
  
  
  
