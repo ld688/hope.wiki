@@ -3,9 +3,12 @@
  var http = require("http");
  //var lwl = require('lwl');
  var server = http.createServer();
+// var req;
+// var res;
  var querystring = require('querystring'); 
  var formidable = require('formidable');
  var filenames="";
+ var databuffer=[];
  //urlディスパッチャに使う
  var url = require("url");
  //結果：パラメータ１resule[0]　'N':正常 'W':警告 'E':エラー;
@@ -15,15 +18,24 @@
  function seterr(err){
     result.retk="E";
     result.retmsg="サーバ処理不備がありました。システムサポーターにご連絡ください。email:supporter@jsst.eek.jp <br>";
+    console.log(getdate("yyyymmdd homise")+"処理はエラーが発生しました。"+err.message);
+    console.log(getdate("yyyymmdd homise")+err.stack);
+    res.statusCode = 404;
+    res.writeHead(404,{'Content-Type':'text/html'});
+    res.write('<head><meta charset="UTF-8"></head>');
+    res.end("<h1> ページが見つかりません。 </h1>");
+
  }
   
  //htmlファイルの読み込み
  var fs = require("fs");
- server.on("request",function(req, res){
+ server.on("request",function(preq, pres){
  try{
+    res=pres;req=preq
     console.log(getdate("yyyymmdd homise")+"リクエストがあったよfrom "+ getIpAddress(req)+" "+req.url);
   
-    var urlpath = url.parse(req.url).path; 
+    var urlpath = decodeURIComponent(url.parse(req.url).path); 
+//    var urlpath = (url.parse(req.url).path); 
     var ext=urlpath.split(".");
     ext=ext[ext.length-1];
     console.log(getdate("yyyymmdd homise")+"ext ",ext);
@@ -36,61 +48,24 @@
     urlpatharray=urlpath.split("/");
     console.log(getdate("yyyymmdd homise")+"urlpatharray="+urlpatharray.toString());
  
- 
-   //サーバーにレスポンスを返す。
-     if(ext==="/"){
-         fs.readFile('./hope/html/init.html', 'UTF-8',
-             function (err, data) {
-                 res.writeHead(200, {'Content-Type': 'text/html'});
-                 res.write(data);
-                 res.end();
-             }
-         );
-         }
-     else if(ext === "html"){
-         fs.readFile(urlpath, 'UTF-8',
-             function (err, data) {
-                 res.writeHead(200, {'Content-Type': 'text/html'});
-                 res.write(data);
-                 res.end();
-             }
-         );
-     }
-     else if(ext === "js"){
-         fs.readFile(urlpathrelative, 'UTF-8',
-             function (err, data) {
-                 res.writeHead(200,{'Content-Type':'text/javascript'});
-                 res.write(data);
-                 res.end();
-             }
-         );
-     }
-     else if(ext === "json"){
-         fs.readFile(urlpathrelative, 'UTF-8',
-             function (err, data) {
-                 res.writeHead(200, {'Content-Type': 'application/json'});
-                 res.end(data);
-                 console.log("json読み込み完了：");
-             }
-         );
-     }
-     else if(urlpatharray[1] === "master"){
+     if(urlpatharray[1] === "master"){
+        databuffer=[];
       //readableイベントが発火したらデータにリクエストボディのデータを追加
- 	    req.on('readable', function(chunk) {
- 		    data += req.read() || '';
+ 	    req.on('data', function(chunk) {
+ 		    if(chunk) databuffer.push(chunk);
  		});
- 
  	    //リクエストボディをすべて読み込んだらendイベントが発火する。
- 	    req.on('end', function() {
-        postdata=data;
+ 	    req.on('end', function(){
+            postdata=Buffer.concat(databuffer).toString();
+//        postdata=data;
         console.log("postdata=",postdata);
          // ファイル読み込み
          var jstask = require('./json.js') 
         // 外だしした定義の利用方法
         jstask.dotask(urlpatharray[1],urlpatharray[2],urlpatharray[3],postdata,function(result,err){
-            if(err){seterr(err);
-                    res.statusCode = 404;
-                    res.end(result);
+            if(err){
+                seterr(err);
+
             }else{
              console.log("json.js処理開始");;
              res.writeHead(200, {'Content-Type': 'application/json'});
@@ -100,16 +75,28 @@
           });;
             
          });
-     }
+     }else if(urlpatharray[1] === "download"){
+         fs.readFile("./hope/data/download/"+urlpatharray[3],
+                 function (err, data) {
+                    if(err){
+                        seterr(err);
+                    }
+                     res.writeHead(200,{'Content-Type': 'application/octet-binary'});
+                     res.write(data);
+                     console.log("data.length="+data.length);
+                     res.end();
+                 }
+             );
+
+    }
      else if(urlpatharray[1] === "upload"){
+        databuffer=[];
+/*
+    //inform使う場合
     // uploadの場合、inform=new formidable.ImcomingForm() ,inform.parse(req,function(err,fields,files){ファイル保存処理、RESPONSE処理など})を使う
         inform=new formidable.IncomingForm();
         inform.on('error', function(err) {
-                console.log("an error has occured with form upload:"+err.message+err.stack);
                 seterr(err);
-                req.resume();
-                res.statusCode = 404;
-                res.end(result);
         });
         filenames+=urlpatharray[3]+"/"
         inform.on('field', function(field, value) {
@@ -121,11 +108,7 @@
                 fs.rename(file.path, "./hope/data/upload/" + getdate("yyyymmddhomise") + file.name);
         });
         inform.on('aborted', function(err) {
-                console.log("user aborted upload:"+err.stack);
                 seterr(err);
-                req.resume();
-                res.statusCode = 404;
-                res.end(result);
         });
         inform.on('progress', function(bytesReceived, bytesExpected) {
             //self.emit('progess', bytesReceived, bytesExpected)
@@ -136,53 +119,138 @@
         inform.on('end', function() {
             console.log(filenames+'-> upload done');
              result.retk="N";
-             result.retmsg=decodeURIComponent(filenames)+"ファイルアップロードしました。"
+             result.retmsg=(filenames)+"ファイルアップロードしました。"
              res.writeHead(200, {'Content-Type': 'application/json'});
              res.end(JSON.stringify(result));
              filenames="";
         });
         inform.parse(req,function(err,fields,files){
             if(err){
-                console.log("an error has occured with form upload:",err);
                 seterr(err);
-                req.resume();
-                res.statusCode = 404;
-                res.end(result);
             }
         });
-
-/*
-  	    //リクエストボディをすべて読み込んだらendイベントが発火する。
-      //readableイベントが発火したらデータにリクエストボディのデータを追加
- 	    req.on('readable', function(chunk) {
- 		    data += req.read() || '';
- 		});
- 	    //リクエストボディをすべて読み込んだらendイベントが発火する。
-
- 	    req.on('end', function() {
-        postdata=data;
-        console.log("postdata=",postdata);
          // ファイル読み込み
          var jstask = require('./json.js') 
-        // 外だしした定義の利用方法
+        // 外だしした定義の利用方法//        
         jstask.dotask(urlpatharray[1],urlpatharray[2],urlpatharray[3],postdata,function(result,err){
-            if(err){seterr(err);
-                    res.statusCode = 404;
-                    res.end(result);
-            }else{
-             console.log("json.js処理開始");;
-             res.writeHead(200, {'Content-Type': 'application/json'});
-             res.end(JSON.stringify(result));
-             console.log("json.js処理完了：result=",result)
-            }
-          });;
-            
-         });
+
+        })
+    
 */
+
+
+        //blog使う場合
+  	    //リクエストボディをすべて読み込んだらendイベントが発火する。
+      //readableイベントが発火したらデータにリクエストボディのデータを追加
+ 	    req.on('data', function(chunk) {
+ 		    if(chunk) databuffer.push(chunk);
+ 		});
+ 	    //リクエストボディをすべて読み込んだらendイベントが発火する。
+ 	    req.on('end', function(){
+            postdata=Buffer.concat(databuffer);
+            console.log("postdata=",postdata);
+//            postdata=postdata.replace("undefined","");
+            uploadWriteStream.write(postdata);
+            uploadWriteStream.end();
+           uploadWriteStream.on("finish",function(){
+                console.log("json.js処理開始");;
+                res.writeHead(200, {'Content-Type': 'application/json'});
+                result.retk="N";
+                result.retmsg=filename+" "+filemode+" ファイルアップロードしました。";
+                console.log("postdata.length=",postdata.length); // 結果
+                res.end(JSON.stringify(result));
+                console.log("json.js処理完了：result=",result)
+            })
+        });
+        filename=(urlpatharray[3]);
+        filemode=urlpatharray[2];
+        var uploadWriteStream = fs.createWriteStream("./hope/data/upload/"+ getdate("yyyymmddhomise") +filename,filemode,function(data,err){
+            if(err){seterr(err);
+            }
+          });
+}
+
+     else if (urlpath === "/init"){
+         //htmlファイルの読み込み
+         fs.readFile("./hope/html/init.html","utf-8",(err,data)=>{
+             if(err) {
+                seterr(err);
+             }
+            //htmlファイルの一部を置き換え 
+             var rendarHtml =  data;
+             res.writeHead(200,{'Content-Type':'text/html'});
+             res.write(rendarHtml);
+             res.end();
+  
+         });
+       } 
+   //サーバーにレスポンスを返す。
+     else if(ext==="/"){
+         fs.readFile('./hope/html/init.html', 'UTF-8',
+             function (err, data) {
+             if(err) {
+                seterr(err);
+             }
+                 res.writeHead(200, {'Content-Type': 'text/html'});
+                 res.write(data);
+                 res.end();
+             }
+         );
+     }
+     else if(ext === "html"){
+         fs.readFile(urlpath, 'UTF-8',
+             function (err, data) {
+             if(err) {
+                seterr(err);
+             }
+                 res.writeHead(200, {'Content-Type': 'text/html'});
+                 res.write(data);
+                 res.end();
+             }
+         );
+     }
+     else if(ext === "js"){
+         fs.readFile(urlpathrelative, 'UTF-8',
+             function (err, data) {
+             if(err) {
+                seterr(err);
+             }
+                 res.writeHead(200,{'Content-Type':'text/javascript'});
+                 res.write(data);
+                 res.end();
+             }
+         );
+     }
+     else if(ext === "map"){
+         fs.readFile(urlpathrelative, 'UTF-8',
+             function (err, data) {
+             if(err) {
+                seterr(err);
+             }
+                 res.writeHead(200,{'Content-Type':'text/javascript'});
+                 res.write(data);
+                 res.end();
+             }
+         );
+     }
+     else if(ext === "json"){
+         fs.readFile(urlpathrelative, 'UTF-8',
+             function (err, data) {
+             if(err) {
+                seterr(err);
+             }
+                 res.writeHead(200, {'Content-Type': 'application/json'});
+                 res.end(data);
+                 console.log("json読み込み完了：");
+             }
+         );
      }
      else if(ext === "css"){
          fs.readFile(urlpathrelative, 'UTF-8',
              function (err, data) {
+             if(err) {
+                seterr(err);
+             }
                  res.writeHead(200,{'Content-Type': 'text/css'})
                  res.write(data);
                  res.end();
@@ -192,38 +260,22 @@
      else if(ext === "png" || ext === "jpeg"){
          fs.readFile(urlpathrelative, 'binary',
              function (err, data) {
+             if(err) {
+                seterr(err);
+             }
                  res.writeHead(200,{'Content-Type': 'image/png'});
                  res.write(data, 'binary');
                  res.end();
              }
          );
      }
-     else if (urlpath === "/init"){
-         //htmlファイルの読み込み
-         fs.readFile("./hope/html/init.html","utf-8",(err,data)=>{
-             if(err) {
-                 res.writeHead(404,{'Content-Type':'text/html'});
-                 res.write('<head><meta charset="UTF-8"></head>');
-                 res.end("<h1> Not Found </h1>");
-             }
-            //htmlファイルの一部を置き換え 
-             var rendarHtml =  data;
-             res.writeHead(200,{'Content-Type':'text/html'});
-             res.write(rendarHtml);
-             res.end();
-  
-         });
-       }
- 
  
    //サーバーにレスポンスを返す。
      else if (urlpath === "/kakunin"){
          //htmlファイルの読み込み
          fs.readFile("./hope/html/kakunin.html","utf-8",(err,data)=>{
              if(err) {
-                 res.writeHead(404,{'Content-Type':'text/html'});
-                 res.write('<head><meta charset="UTF-8"></head>');
-                 res.end("<h1> Not Found </h1>");
+                seterr(err);
              };
   
             //htmlファイルの一部を置き換え 
@@ -243,10 +295,9 @@
  		    encoding: 'utf8'
  		}, function(err, html) {
  		    // ファイルの読み込みに失敗したらエラーのレスポンスを返す
- 		    if (err) {
- 			res.statusCode = 500;
- 			res.end('Error!');
- 		    }
+             if(err) {
+                seterr(err);
+             }
  		    // ファイルの読み込みが成功したらHTMLを返す
  		    else {
  			res.setHeader('Content-Type', 'text/html');
@@ -264,6 +315,7 @@
     //readableイベントが発火したらデータにリクエストボディのデータを追加
  	    req.on('readable', function(chunk) {
  		    data += req.read() || '';
+
  		});
  
  	    //リクエストボディをすべて読み込んだらendイベントが発火する。
@@ -289,14 +341,11 @@
  	    }
  	    res.end((str));
  	} else {
-        throw new Error();
+        console.log("予想外のURL。"+req.url);
+        //seterr(new Error("予想外のURL。"));
  	}
  }catch(err){
-    console.log(getdate("yyyymmdd homise")+"処理はエラーが発生しました。"+err.message);
-    console.log(getdate("yyyymmdd homise")+getCallStack()+err.stack);
     seterr(err);
-    res.statusCode = 404;
-    res.end(result);
  }
  
  });
