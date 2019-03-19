@@ -9135,3 +9135,872 @@ new formidable.IncomingForm() でインスタンス化し、parse 関数で解�
  (server.js)
  このサーバはリクエストのdataイベントを待ち、送信されるchunkをまとめている。だたし、ここではデータ文字列を結合する方法はとっておらず、Bufferオブジェクトを生成してバッファ内でchunkを結合している。バイナリデータを取り扱う際に文字列タイプを使ってしまうと、データの結合時にデータ内容を破壊してしまうが、Bufferオブジェクトはバイナリを含めてどのようなデータタイプも取り扱うことができる。
  リクエストのendイベントが発行されると、formidableと同様のランダムなファイル名を付与してuploadsフォルダに格納する。
+ ■Internet Explorer でセキュリティで保護された Web サイトにアクセスしようとすると、"この Web サイトのセキュリティ証明書には問題があります" と表示される場合の対策：
+ 回避策 
+ この問題を回避するには、クライアント コンピューターに、の自己署名入りの証明書をインストールします。 このためには、次の手順に従います。
+ 1.Windows Internet Explorer で、[このサイトの閲覧を続行する (推奨されません)] をクリックします。
+  赤いアドレス バーと証明書の警告が表示されます。 
+ 2.[証明書のエラー] をクリックして情報ウィンドウを開きます。
+ 3.[証明書の表示] をクリックし、[証明書のインストール] をクリックします。 
+ 4.警告メッセージが表示されたら、[はい] をクリックして証明書をインストールします。 
+ 当サイトでJavaScriptを機能させる設定方法
+ InternetExplorer 1.InternetExplorer右上の歯車のマークをクリック 
+ 2.インターネットオプションを選択 
+ 3.タブ[セキュリティ] を開く 
+ 4.[信頼済みサイト] を選択し [サイト] ボタンをクリック 
+ 5.[このWebサイトをゾーンに追加する] 欄に下記を入力し [追加] して [閉じる]
+ https://mail.tamagawa.ac.jp/ 
+ 6.[OK] 
+ 
+ 
+ FireFox JavaScriptの機能を無効にしたアドオンの設定機能において、
+ https://mail.tamagawa.ac.jp/ を許可する設定を行ってください。 
+ 
+ Chrome 1.アドレスバー左端のアイコンをクリックする
+  
+ 2.[サイトの設定] をクリック 
+ 3.JavaScriptの [例外の管理] をクリック 
+ 4.[ホスト名のパターン] に下記を入力し [動作] を [許可] にして [完了]
+ mail.tamagawa.ac.jp 
+ 5.[完了] 
+ 
+ 
+ Safari(Mac) サイトを限定してJavaScriptを有効にする設定が行えません。
+  従って下記手順で一時的に有効にして作業後に戻すことになります。
+ 1.メニュー[Safari]の[環境設定...]を開く。 
+ 2.タブ[セキュリティ]を開く 
+ 3.[JavaScriptを有効にする]にチェックマークをつける。 
+ 4.画面を閉じる。 
+ 終了後は同手順で　[JavaScriptを有効にする]にチェックマーク　を外して下さい。 ご不明な点はサポートデスクかヘルプデスクにお問い合わせください。 
+   
+ ■【node.js】jsでファイルの文字コードを自動で判別する
+ 今回は文字コードの判別にencoding-japaneseというパッケージを使用するので、インストールします。
+ npm install —save encoding-japanese
+ 文字コードを自動で判別し、String型でデータを返す関数
+ ソースコード
+ getFileData()は引数のfileオブジェクトの文字コードを自動で判別し、String型でデータを返す関数です。
+ import Encoding from 'encoding-japanese';
+ function getFileData(file) {
+   let reader = new FileReader();
+   reader.onload = function(e){
+     try {
+ 	
+       // 文字コード判定、encodeにUTF8 or SJISが格納
+       const codes = new Uint8Array(reader.result);
+       const encode = Encoding.detect(codes);
+ 	  
+       // バイナリデータをUTF-8、String型の文字列に変換
+       const convertData = Encoding.convert(codes, {
+         to: 'unicode',
+         from: encode,
+         type: 'string',
+       });
+       return convertData;
+ 	  
+       /*
+       convertData：ファイル内のデータをStringにして格納
+       ここに任意の処理を書く (retrunの行は消す)
+       */
+     }
+     catch (e) {
+       console.error(e);
+     }
+   };
+   // 入力ファイルをバイナリで読み込み
+   reader.readAsArrayBuffer(file);
+ }
+ 解説
+ まずfileオブジェクトの文字コードを判定するために、バイナリで読み込みます。
+ let reader = new FileReader();
+ reader.readAsArrayBuffer(file);
+ 読み込んだバイナリデータを8ビット符号なし整数値の配列に変換し、そこから文字コードを取得します。
+ const codes = new Uint8Array(reader.result);
+ const encode = Encoding.detect(codes);
+ 取得した文字コードのデータからUTF-8のString型のデータを生成します。
+ const convertData = Encoding.convert(codes, {
+     to: 'unicode',
+     from: encode,
+     type: 'string',
+ });
+ あとはデータに任意の処理を加えて下さい。
+ 今回は以下のサイトを参考にさせて頂きました。
+ https://qiita.com/takanorip/items/c0f54f133fc58c54b646
+ ■バイナリデータの送信と受信
+ JavaScript 型付き配列を使ったバイナリデータの受信
+ 
+ XMLHttpRequest オブジェクトの responseType プロパティで、サーバーに期待する応答の種類を変更することができます。設定可能な値は空文字列 (既定), "arraybuffer", "blob", "document", "json", "text" です。 response プロパティにはエンティティの本体が responseType に応じて ArrayBuffer, Blob, Document, JSON または文字列で格納されます。要求が不完全であったり成功しなかった場合は null になります。
+ 
+ このサンプルでは画像をバイナリファイルとして読み込み、生のバイト列から８ビット符号なし整数値の配列を作成します。なお、これは画像をデコードしてピクセルを読み取ることは行いません。そのためには png decoding library が必要になるでしょう。
+ var oReq = new XMLHttpRequest();
+ oReq.open("GET", "/myfile.png", true);
+ oReq.responseType = "arraybuffer";
+ 
+ oReq.onload = function (oEvent) {
+   var arrayBuffer = oReq.response; // メモ: oReq.responseText ではない
+   if (arrayBuffer) {
+     var byteArray = new Uint8Array(arrayBuffer);
+     for (var i = 0; i < byteArray.byteLength; i++) {
+       // do something with each byte in the array
+     }
+   }
+ };
+ 
+ oReq.send(null);123456789101112131415
+ 
+ 上記の方法の代わりに Blob インタフェースを利用して arraybuffer データから直接 Blob を構築します｡
+ var oReq = new XMLHttpRequest();
+ oReq.open("GET", "/myfile.png", true);
+ oReq.responseType = "blob";
+ 
+ oReq.onload = function(oEvent) {
+   var blob = oReq.response;
+   // ...
+ };
+ 
+ oReq.send();12345678910
+ 
+ 古いブラウザーでのバイナリデータの受信
+ 
+ 下に示す load_binary_resource() 関数は、指定した URL からロードしたバイナリデータを関数の呼び元に返します。
+ function load_binary_resource(url) {
+   var req = new XMLHttpRequest();
+   req.open('GET', url, false);
+   //XHR binary charset opt by Marcus Granado 2006 [http://mgran.blogspot.com]
+   req.overrideMimeType('text\/plain; charset=x-user-defined');
+   req.send(null);
+   if (req.status != 200) return '';
+   return req.responseText;
+ }123456789
+ 
+ マジックは５行目で、 MIME タイプを上書きしてブラウザーに強制的に、ユーザー定義の文字セットを使用したプレインテキストとして扱わせます。これにより、ブラウザーはこれを解釈せず、未処理のままバイト列を通します。
+ var filestream = load_binary_resource(url);
+ var abyte = filestream.charCodeAt(x) & 0xff; // throw away high-order byte (f7)12
+ 
+ 上記のサンプルでは、ロードしたバイナリデータ内のオフセット x のバイトを取得します。 x の有効範囲は 0 から filestream.length-1 です。
+ 
+ 詳細な説明は downloading binary streams with XMLHttpRequest を見て下さい。また downloading files も見て下さい。
+ 
+ バイナリデータの送信
+ 
+ XMLHttpRequest の send メソッドが拡張され、 ArrayBuffer, Blob, または File オブジェクトを受け付ける事でバイナリデータの送信が容易になりました.
+ 
+ 続くサンプルはその場で作ったテキストファイルを POST メソッドで "file" をサーバーに送信します。このサンプルはプレインテキストを使っていますが、代わりにデータがバイナリファイルだとイメージする事も出来ます。
+ var oReq = new XMLHttpRequest();
+ oReq.open("POST", url, true);
+ oReq.onload = function (oEvent) {
+   // Uploaded.
+ };
+ 
+ var blob = new Blob(['abc123'], {type: 'text/plain'});
+ 
+ oReq.send(blob);123456789
+ 
+ バイナリデータとして型付き配列を送信
+ 
+ 同等にバイナリデータとして JavaScript の型付き配列を送信することもできます。
+ var myArray = new ArrayBuffer(512);
+ var longInt8View = new Uint8Array(myArray);
+ 
+ // いくらかのデータを作成
+ for (var i=0; i< longInt8View.length; i++) {
+   longInt8View[i] = i % 256;
+ }
+ 
+ var xhr = new XMLHttpRequest;
+ xhr.open("POST", url, false);//XMLHttpRequest.open(method, url, async, user, password)
+ xhr.send(myArray);1234567891011
+ 
+ これは 8ビット整数の 512 バイトの配列を構築して送信します。勿論、好きな任意のバイナリデータで使えます。
+ 
+ メモ: XMLHttpRequest を使った ArrayBuffer オブジェクトの送信サポートは Gecko 9.0 (Firefox 9.0 / Thunderbird 9.0 / SeaMonkey 2.6)で追加されました。他のブラウザーのサポート情報をここに追記して下さい。 
+ 
+ フォーム送信とファイルアップロード
+ 
+ この節をお読み下さい。
+ 
+ Firefox 独自のサンプル
+ 
+ このサンプルでは非同期にバイナリコンテンツを送信するのに POST メソッドと Firefox にある非標準の sendAsBinary() を使います。
+ var req = new XMLHttpRequest();
+ req.open("POST", url, true);
+ // set headers and mime-type appropriately
+ req.setRequestHeader("Content-Length", 741);
+ req.sendAsBinary(aBody);12345
+ 
+ 4行目で Content-Length ヘッダに 741 をセットするのは、データが 741 バイト長である事を示します。送信データの実際のサイズに応じてこの値を変更する必要があります。
+ 
+ ５行目では sendAsBinary() メソッドを使ってリクエストをはじめます。
+ 
+ メモ: この sendAsBinary メソッドは標準外であり、 Gecko 31 (Firefox 31 / Thunderbird 31 / SeaMonkey 2.28) で非推奨扱いになって、まもなく削除されるでしょう。上で説明したように、標準の send(Blob data) メソッドを使用することができます。 
+ 
+ また、nsIFileInputStream のインスタンスの send() を通す事でバイナリコンテンツを送信できます。この場合は、あなた自身が Content-Length ヘッダセットしてはならず、この情報はストリームから自動的に取得されます。
+ // ファイルからストリームを作成する。
+ var stream = Components.classes["@mozilla.org/network/file-input-stream;1"]
+                        .createInstance(Components.interfaces.nsIFileInputStream);
+ stream.init(file, 0x04 | 0x08, 0644, 0x04); // file is an nsIFile instance   
+ 
+ // ファイルの MIME タイプを特定しようとする
+ var mimeType = "text\/plain";
+ try {
+   var mimeService = Components.classes["@mozilla.org/mime;1"]
+           .getService(Components.interfaces.nsIMIMEService);
+   mimeType = mimeService.getTypeFromFile(file); // file is an nsIFile instance
+ }
+ catch (oEvent) { /* eat it; just use text/plain */ }
+ 
+ // 送信
+ var req = Components.classes["@mozilla.org/xmlextras/xmlhttprequest;1"]
+                     .createInstance(Components.interfaces.nsIXMLHttpRequest);
+ req.open('PUT', url, false); /* synchronous! */
+ req.setRequestHeader('Content-Type', mimeType);
+ req.send(stream);
+ ■
+ 文字コードを検出する
+ var file = // 文字コードの分からないテキストファイル
+ var reader = new FileReader();
+ reader.onload = function (e) {
+     // 8ビット符号なし整数値配列と見なす
+     var array = new Uint8Array(e.target.result);
+     // 文字コードを取得
+     switch (Encoding.detect(array)) {
+     case 'UTF16':
+         // 16ビット符号なし整数値配列と見なす
+         array = new Uint16Array(e.target.result);
+         break;
+     case 'UTF32':
+         // 32ビット符号なし整数値配列と見なす
+         array = new Uint32Array(e.target.result);
+         break;
+     }
+     // Unicodeの数値配列に変換
+     var unicodeArray = Encoding.convert(array, 'UNICODE');
+     // Unicodeの数値配列を文字列に変換
+     var text = Encoding.codeToString(unicodeArray);
+     console.log(text); // 結果
+ }
+ reader.readAsArrayBuffer(file);
+ ■
+ JavaScriptで文字コードを推測する
+ 作者: 山本 隆 2018年6月11日 12:35	
+   
+ encoding-japaneseを使って、文字コードを検出する方法を紹介します。
+ encoding-japaneseを読み込む
+ scriptタグで読み込む方法とrequire()で読み込む方法があります。
+ scriptタグで読み込む場合は次のタグをHTMLファイルに追加します。
+ <script src="encoding.min.js"></script>
+ require()で読み込む場合は、encoding-japaneseをインストールして、
+ npm install encoding-japanese
+ require()でencoding-japaneseを読み込みます。
+ const Encoding = require('encoding-japanese');
+ detect()の引数にバイト配列を渡すと、文字コードを得られます。
+ const detected = Encoding.detect(bytes);
+ 次の文字コードに対応しています。
+ •‘UTF32’ (detect only)
+ •‘UTF16’
+ •‘UTF16BE’
+ •‘UTF16LE’
+ •‘BINARY’ (detect only)
+ •‘ASCII’ (detect only)
+ •‘JIS’
+ •‘UTF8’
+ •‘EUCJP’
+ •‘SJIS’
+ •‘UNICODE’ (JavaScript Unicode Array)
+ 文字コード自動検出での変換例 (Auto detect):
+ var unicodeArray = Encoding.convert(unknowArray, {
+   to: 'UNICODE',
+   from: 'AUTO'
+ });
+ ■ユーザのブラウザで起きた JavaScript のエラーを収集する
+ JavaScripterrorWeb
+ この記事は最終更新日から1年以上が経過しています。
+ 
+ なぜエラーを収集するのか•バグ探し ◦バグを見つけて潰していくため
+ •ユーザからのバグ報告の補助 ◦ユーザに報告の負担をかけないため
+ 
+ エラーを取得する
+ 取得タイミング•window.onerror
+ •Promise のエラー
+ •フレームワーク毎の特定のタイミング
+ window.onerror 
+ window.onerror にメソッドを登録しておくことでエラー発生時にそのメソッドが呼ばれる。try-catch でハンドリングしていないエラーが流れてくる。
+ window.onerror = (message, file, lineNo, colNo, error) => {
+ }
+ 古いブラウザでは error オブジェクトが取得できないので注意すること。
+ Promise のエラー
+ window.onerror では Promise が reject された際のエラーハンドリングを行っていないエラーは検出できません。
+ つまり以下のようなコードでは反応してくれないということです。
+ window.onerror = (a,b,c,d,e) => {
+   console.error('window.onerror', a,b,c,d,e);
+ };
+ const promise = new Promise(() => {
+   throw new Error('error dayo~');
+ });
+ promise.then(() => {
+   console.log('kurae!');
+ });
+ そこで登場するのが unhandledrejection イベントです。
+ window.addEventListener("unhandledrejection", function (event) {
+   console.warn("WARNING: Unhandled promise rejection. Shame on you! Reason: "
+                + event.reason);
+ });
+ 2018/03/09 現在主要ブラウザでは Chrome と Safari のみこのイベントに対応しています。
+ フレームワーク毎の特定のタイミング
+ 使用しているフレームワークによっては window.onerror でエラーを取得できない場合がある。例えば Angular では ErrorHandler として実装する必要がある。
+ Sentry のサイト を見ると各フレームワークでの雰囲気が掴める。
+ 取得する情報•スタックトレース
+ •UserAgent
+ •URL
+ •現象が起きたページ ID ◦URL を割り振っていない場合とか
+ •ユーザ情報 ◦無名化
+ •その他有るとバグの特定に便利なものを見つけたら教えてください
+ stacktrace.js
+ window.onerror で取得したエラー情報をそのまま文字列で送ってもいいけどライブラリを使うともっと扱いやすい。
+ stacktrace.js を使うと sourcemap を解釈してくれるので大変便利。
+ sourcemap ファイルを非公開にしている場合は Sentry 等の仕組みに乗るか stacktrace.js 以外を検討する必要あり。
+ エラーを収集する
+ 収集先の選別•エラー収集系サービス ◦一覧
+ ◦大抵 window.onerror でなく個別の仕組みが用意されている
+ ◦既に使ってるサービスがあればそこに JavaScript のエラーも投げつけると良さそう
+ •自前サーバ ◦Ajax でエラー内容を送りつける
+ 
+ 自前サーバに投げるときの注意点
+ 別ドメインにある JavaScript ファイルを読み込んでいる場合 CORS を突破する必要がある。
+ さもないとエラー内容が全て Script error. に置き換わってしまう。とても悲しい。
+ 対応しないといけないのは以下の2つ。
+ •crossorigin 属性
+ •CORS ヘッダ
+ crossorigin 属性
+ スクリプトを読み込んでいる箇所に crossorigin="anonymous" を付与する。
+ <script src="http://another-domain.com/app.js" crossorigin="anonymous"></script>
+ 
+ CORS ヘッダ
+ JavaScript ファイルを提供するサーバのレスポンスに Access-Control-Allow-Origin ヘッダを付与する。
+ ■バイナリデータの正規表現判定：/^CDF(\x01|\x02)/ 
+ あるファイルが画像データであるかどうかを判定するために, そのファイルのヘッダ部を正規表現でチェックするという方法がある.
+ この例では, JPEG 画像ならば /^\xFF\xD8/, PNG 画像ならば /^\x89PNG, GIF 画像ならば /^GIF8[79]a/ という正規表現によって チェックを行っている
+<!DOCTYPE html>  
+02.<html>  
+   
+   <head>  
+     <meta charset="utf-8">  
+     <title>Deep Image FileType Check</title>  
+   </head>  
+   
+   <body>  
+   
+     <h1>Deep Image FileType Check</h1>  
+     <h2>(binary level)</h2>  
+     <input type="file" id="fileSelect" name="files[]" multiple>  
+   
+     <script>  
+   
+   
+       // イメージのファイルタイプをバイナリーレベルで調べる  
+       function getImageFileType(arrayBuffer) {  
+         var ba = new Uint8Array(arrayBuffer);  
+         var headerStr = "";  
+         var headerHex = "";  
+         for (var i = 0; i < 10; i++) { // 始めの10個分を読む  
+           headerHex += ba[i].toString(16); // 16進文字列で読む  
+           headerStr += String.fromCharCode(ba[i]); // 文字列で読む  
+         }  
+         var fileType = "unknown";  
+         if (headerHex.indexOf("ffd8") != -1) { // JPGはヘッダーに「ffd8」を含む  
+             fileType = "JPG";  
+         } else if (headerStr.indexOf("PNG") != -1) { // PNGはヘッダーに「PNG」を含む  
+             fileType = "PNG";  
+         } else if (headerStr.indexOf("GIF") != -1) { // GIFはヘッダーに「GIF」を含む  
+             fileType = "GIF";  
+         } else if (headerStr.indexOf("BM") != -1) { // BMPはヘッダーに「BM」を含む  
+             fileType = "BMP";  
+         }  
+         console.log("fileType=" + fileType + " headerStr=" + headerStr + " headerHex=" + headerHex);  
+         return fileType;  
+       } //END getImageFileType()  
+   
+   
+       // ファイル選択時  
+       function onChangeFileSelect(evt) {  
+         var files = evt.target.files;  
+         for (var i = 0; i < files.length; i++) {  
+           var fr = new FileReader();  
+           fr.onload = function(evt) {  
+             var fileType = getImageFileType(evt.target.result);  
+             alert("fileType=" + fileType);  
+           }  
+           fr.readAsArrayBuffer(files[i]);  
+         }  
+       } //END onChangeFileSelect()  
+   
+   
+       // イベントリスナー追加  
+       document.getElementById('fileSelect').addEventListener('change', onChangeFileSelect, false);  
+         
+   
+     </script>  
+   
+   </body>  
+  </html>  
+ ■IANA は MIME メディアタイプの公式な登録先であり、すべての公式 MIME タイプの一覧 を管理しています。以下の表は、ウェブ向けに重要な一部の MIME タイプを掲載しています:
+  拡張子　文書の種類　MIME タイプ
+    .aac AAC 音声 audio/aac 
+    .abw AbiWord 文書 application/x-abiword 
+    .arc (複数のファイルが埋め込まれた) アーカイブ文書 application/x-freearc 
+    .avi AVI: Audio Video Interleave video/x-msvideo 
+    .azw Amazon Kindle eBook 形式 application/vnd.amazon.ebook 
+    .bin 任意の種類のバイナリーデータ application/octet-stream 
+    .bmp Windows OS/2 ビットマップ画像 image/bmp 
+    .bz BZip アーカイブ application/x-bzip 
+    .bz2 BZip2 アーカイブ application/x-bzip2 
+    .csh C-Shell スクリプト application/x-csh 
+    .css カスケーディングスタイルシート (CSS) text/css 
+    .csv コンマ区切り値 (CSV) text/csv 
+    .doc Microsoft Word application/msword 
+    .docx Microsoft Word (OpenXML) application/vnd.openxmlformats-officedocument.wordprocessingml.document 
+    .eot MS 埋め込み OpenType フォント application/vnd.ms-fontobject 
+    .epub 電子出版 (EPUB) application/epub+zip 
+    .gif グラフィック交換形式 (GIF) image/gif 
+    .htm
+    .html ハイパーテキストマークアップ言語 (HTML) text/html 
+    .ico アイコン形式 image/vnd.microsoft.icon 
+    .ics iCalendar 形式 text/calendar 
+    .jar Java Archive (JAR) application/java-archive 
+    .jpeg
+    .jpg JPEG 画像 image/jpeg 
+    .js JavaScript text/javascript 
+    .json JSON 形式 application/json 
+    .mid
+    .midi Musical Instrument Digital Interface (MIDI) audio/midi audio/x-midi 
+    .mjs JavaScript モジュール text/javascript 
+    .mp3 MP3 音声 audio/mpeg 
+    .mpeg MPEG 動画 video/mpeg 
+    .mpkg Apple Installer Package application/vnd.apple.installer+xml 
+    .odp OpenDocuemnt プレゼンテーション文書 application/vnd.oasis.opendocument.presentation 
+    .ods OpenDocuemnt 表計算文書 application/vnd.oasis.opendocument.spreadsheet 
+    .odt OpenDocument テキスト文書 application/vnd.oasis.opendocument.text 
+    .oga OGG 音声 audio/ogg 
+    .ogv OGG 動画 video/ogg 
+    .ogx OGG application/ogg 
+    .otf OpenType フォント font/otf 
+    .png Portable Network Graphics image/png 
+    .pdf Adobe Portable Document Format (PDF) application/pdf 
+    .ppt Microsoft PowerPoint application/vnd.ms-powerpoint 
+    .pptx Microsoft PowerPoint (OpenXML) application/vnd.openxmlformats-officedocument.presentationml.presentation 
+    .rar RAR アーカイブ application/x-rar-compressed 
+    .rtf リッチテキスト形式 (RTF) application/rtf 
+    .sh Bourne shell スクリプト application/x-sh 
+    .svg Scalable Vector Graphics (SVG) image/svg+xml 
+    .swf Small web format (SWF) または Adobe Flash 文書 application/x-shockwave-flash 
+    .tar Tape Archive (TAR) application/x-tar 
+    .tif
+     .tiff Tagged Image File Format (TIFF) image/tiff 
+    .ttf TrueType フォント font/ttf 
+    .txt テキストファイル (一般に ASCII or ISO 8859-n) text/plain 
+    .vsd Microsoft Visio application/vnd.visio 
+    .wav Waveform 音声形式 audio/wav 
+    .weba WEBM 音声 audio/webm 
+    .webm WEBM 動画 video/webm 
+    .webp WEBP 画像 image/webp 
+    .woff Web Open Font Format (WOFF) font/woff 
+    .woff2 Web Open Font Format (WOFF) font/woff2 
+    .xhtml XHTML application/xhtml+xml 
+    .xls Microsoft Excel application/vnd.ms-excel 
+    .xlsx Microsoft Excel (OpenXML) application/vnd.openxmlformats-officedocument.spreadsheetml.sheet 
+    .xml XML application/xml: 一般のユーザーから読めるものではない場合 (RFC 3023, section 3)
+    text/xml: 一般のユーザーから読めるものである場合 (RFC 3023, section 3) 
+    .xul XUL application/vnd.mozilla.xul+xml 
+    .zip ZIP アーカイブ application/zip 
+    .3gp 3GPP 音声/動画コンテナー video/3gpp
+    動画を含まない場合は audio/3gpp 
+    .3g2 3GPP2 音声/動画コンテナー video/3gpp2
+    動画を含まない場合は audio/3gpp2 
+    .7z 7-zip アーカイブ application/x-7z-compressed 
+■ 正規表現では、主に次のようなパターンを使用します。
+ （下記にない特殊文字については、特殊文字一覧をご参照下さい。）
+     
+    パターン
+    内容
+    ABCD
+    ABCDという文字列 
+    [ABCD]
+    A,B,C,Dのどれかひとつ 
+    [^ABCD]
+    A,B,C,D以外 
+    [A-D]
+    A,B,C,Dのどれかひとつ 
+    ^A
+    先頭がA 
+    A$
+    最後尾がA 
+    A{n}
+    Aがn回続いている 
+    A{n,}
+    Aがn回以上続いている 
+    A+
+    Aが1回以上続いている（A{1,} と同じ） 
+    ?
+    ?の次の文字をエスケープする 
+    
+    　
+     　
+    オプションフラグ
+    　
+     正規表現で使用するオプションフラグには、以下のようなものがあります。
+     
+    フラグ
+    内容
+    g
+    マッチしたものをすべて返す（グローバルサーチ） 
+    i
+    大文字と小文字とを区別しない 
+    m
+    複数行検索 
+    y
+    対象文字列で最後に見つかったマッチの位置から検索を開始する先頭固定検索を行う 
+    
+    　
+     　
+    特殊文字一覧
+    　
+     正規表現における特殊文字は、以下の種類があります。
+     
+    特殊文字
+    内容
+    \
+    以下のルールに基づいてマッチする
+     ・特別な意味を持たない文字の前に付けられたバックスラッシュは、次の文字が特別なもので、文字通りには評価されないことを表す
+    例えば、?b?は文字列中にある小文字の ‘b’ にマッチするが、?\b?は、どんな文字にもマッチしない 単語区切り文字を意味する特殊文字となる
+     ・特別な意味を持つ文字の前に付けられたバックスラッシュは、次の文字が特別なものでなく、文字通りに評価されることを表す
+    例えば、パターン?/a*/?は特殊文字 ‘*’ の働きによって 0 個以上の a にマッチするが、パターン?/a\*/?は ‘*’ の特殊性が削除され、’a*’ と行った文字列のマッチが可能となる  
+    ^
+    入力の先頭にマッチする
+    複数行フラグが true にセットされている場合は、改行文字の直後にもマッチする
+    例えば?/^A/?は “an A” の ‘A’ にはマッチしないが、”An E” の ‘A’ にはマッチする
+     この文字は、文字集合パターンの先頭にある場合は異なる意味を持つ 
+    $
+    入力の末尾にマッチする
+    複数行フラグが true にセットされている場合は、改行文字の直前にもマッチする
+    例えば?/t$/?は “eater” の ‘t’ にはマッチしないが、”eat” の ‘t’ にはマッチする 
+    *
+    直前の文字の 0 回以上の繰り返しにマッチする
+    {0,}?に相当
+    例えば?/bo*/?は “A ghost booooed” の ‘boooo’ や “A bird warbled” の ‘b’ にマッチするが、”A goat grunted” ではマッチししない 
+    +
+    直前の文字の 1 回以上の繰り返しにマッチする
+    {1,}?に相当
+    例えば?/a+/?は “candy” の ‘a’ や “caaaaaaandy” のすべての a にマッチする 
+    ?
+    直前の文字の 0 回か 1 回の出現にマッチする
+    {0,1}?に相当
+    例えば?/e?le?/?は “angel” の ‘el’ や “angle” の ‘le’、または “oslo” の ‘l’ にマッチする
+    *、+、?、{}?といった量指定子の直後に使用した場合、その量指定子をデフォルトとは逆の非貪欲 (non-greedy)（最短）マッチにする（デフォルトは欲張り (greedy)（最長）マッチ）
+     例えば /\d+/ は非グローバルマッチで “123abc” の “123” にマッチするが、/\d+?/ の場合は “1” だけにマッチする
+     この特殊文字は、この表の x(?=y) および x(?!y) の項目で出てくる先読みアサーションでも使用できる 
+    .
+    改行文字以外のどの 1 文字にもマッチする
+    例えば?/.n/?は “nay, an apple is on the tree” の ‘an’ や ‘on’ にはマッチするが、’nay’ にはマッチしない 
+    (x)
+    ‘x’ にマッチし、マッチした内容を記憶する
+     このカッコは キャプチャリング（格納）カッコと呼ばれる
+    例えば、パターン?/(foo) (bar) \1 \2/?内の ‘(foo)’ と ‘(bar)’ は、文字列 “foo bar foo bar” の最初の 2 個の単語にマッチし、それを記憶する
+     パターン内の?\1?と?\2?は文字列の最後の 2 個の単語にマッチする
+    \1, \2, \n?は正規表現のマッチ部分で使用することに注意
+     置換部分で使用する際は?$1, $2, $n?とする必要がある（例えば?’bar foo’.replace( /(…) (…)/, ‘$2 $1’ )?） 
+    (?:x)
+    ‘x’ にマッチするが、マッチした内容は記憶しない
+     このカッコは非キャプチャリング（非格納）カッコと呼ばれ、パターンをグルーピングして、正規表現演算子と一緒に使う際の部分正規表現式を定義することができる
+    式?/(?:foo){1,2}/?を見てみると、式が?/foo{1,2}/?であれば、{1,2}?の文字は ‘foo’ の最後の ‘o’ にのみ適用される
+    非キャプチャリング括弧を使うと、{1,2}?は ‘foo’ という単語全体に適用される 
+    x(?=y)
+    ‘x’ に ‘y’ が続く場合のみ ‘x’ にマッチする
+     この特殊文字は先読みと呼ばれる
+    例えば?/Jack(?=Sprat)/?は ‘Jack’ の後に ‘Sprat’ が続く場合のみ ‘Jack’ にマッチする
+    /Jack(?=Sprat|Frost)/?は ‘Jack’ の後ろに ‘Sprat’ または ‘Frost’ が続く場合のみ ‘Jack’ にマッチするが、’Sprat’ も ‘Frost’ もマッチの結果には表れない 
+    x(?!y)
+    ‘x’ に ‘y’ が続かない場合のみ ‘x’ にマッチする
+     この特殊文字は否定先読みと呼ばれる
+    例えば?/\d+(?!\.)/?は後ろに小数点が続かない数値にマッチする
+    正規表現?/\d+(?!\.)/.exec(“3.141”)?は ‘141’ にマッチするが ‘3.141’ にはマッチしない 
+    x|y
+    ‘x’ または ‘y’ にマッチする
+    例えば?/green|red/?は “green apple” の ‘green’ や “red apple” の ‘red’ にマッチする 
+    {n}
+    直前の文字がちょうど?n?回出現するものにマッチする
+    n?には正の整数が入る
+    例えば?/a{2}/?は “candy” の ‘a’ にはマッチしないが、”caaandy” の最初の 2 個の a にはマッチする 
+    {n,m}
+    直前の文字が少なくとも?n?回、多くても?m?回出現するものにマッチする
+    n?および?m?には正の整数が入る
+    m?を省略した場合は?∞ とみなされる
+    例えば?/a{1,3}/?は “cndy” ではマッチせず、”candy,” の ‘a’、”caandy,” の 最初の 2 個の a、”caaaaaaandy” の最初の 3 個の a にマッチする
+    “caaaaaaandy” では元の文字列に a が 4 個以上あるが、マッチするのは “aaa” であることに注意 
+    [xyz]
+    文字集合を表す
+     このパターンでは、角カッコで囲まれた文字のいずれか 1 個にマッチする
+    対象の文字はエスケープシーケンスも含む
+    文字の集合内では、特殊文字 (例えばドット (.) やアスタリスク (*)) は特別な意味を持たないので、それらにエスケープは不要
+    ハイフンを用いて文字の範囲を指定することも可能
+    例えば?[abcd]?は?[a-d]?と同じで、”brisket” の ‘b’ や “city” の ‘c’ にマッチする
+    /[a-z.]+/?および?/[\w.]+/?はどちらも、”test.i.ng” の全体にマッチする 
+    [^xyz]
+    文字集合の否定または補集合
+     角カッコで囲まれた文字ではない文字にマッチする
+     ハイフンを用いて文字の範囲を指定することも可能
+     文字集合パターンで動作するものすべてがこちらでも機能する
+    例えば?[^abc]?は?[^a-c]?と同じで、”brisket” の ‘r’ や “chop” の ‘h’ のような一番最初の該当文字にマッチする 
+    [\b]
+    後退文字（バックスペース、U+0008）にマッチする
+    後退文字自体にマッチさせるには角カッコを使う必要がある（\b?と混同しないように注意） 
+    \b
+    単語の区切りにマッチする
+    単語の区切りは、単語構成文字の前または後ろに別の単語構成文字がない位置にマッチする
+     マッチした単語の区切りは、マッチした部分に含まれないことに注意
+    マッチした単語の区切りの長さは 0 （ [\b]?と混同しないように注意 ）
+    例:
+     /\bm/?は “moon” の ‘m’ にマッチする
+    /oo\b/?は “moon” の ‘oo’ にはマッチしない（ ‘oo’ の後ろに単語構成文字である ‘n’ が続いているため ）
+    /oon\b/?は “moon” の ‘oon’ にマッチする（ ‘oon’ が文字列の終端であり単語構成文字が続かないため ）
+    /\w\b\w/?はどこにもマッチしない（ 単語構成文字の後に非単語構成文字および単語構成文字を続けることができないため ） 
+    \B
+    単語の区切り以外の文字にマッチする
+     これは、前の文字と後ろの文字が同じ種類である位置にマッチする（ 両方とも単語であるか、両方とも単語でない場合 ）
+     文字列の先頭と終端は、単語ではないと見なされる
+    例えば?/\B../?は “noonday” の ‘oo’ に、/y\B./?は “possibly yesterday” の ‘ye’ にマッチする 
+    \cX
+    文字列中の制御文字にマッチする
+    X?には A から Z のうち 1 文字が入る
+    例えば?/\cM/?は文字列中の control-M (U+000D) にマッチする 
+    \d
+    数字にマッチする
+    [0-9]?に相当
+    例えば?/\d/?や?/[0-9]/?は “B2 is the suite number” の ‘2’ にマッチする 
+    \D
+    数字以外の文字にマッチする
+    [^0-9]?に相当
+    例えば?/\D/?や?/[^0-9]/?は “B2 is the suite number” の ‘B’ にマッチする 
+    \f
+    改ページ (U+000C) にマッチする 
+    \n
+    改行文字 (U+000A) にマッチする 
+    \r
+    復帰文字 (U+000D) にマッチする 
+    \s
+    スペース、タブ、改ページ、改行を含む 1 個の空白文字にマッチする
+    [ \f\n\r\t\v?\u00a0\u1680?\u180e\u2000?-\u200a?\u2028\u2029\u202f\u205f?\u3000\ufeff]?に相当
+    例えば?/\s\w*/?は “foo bar” の ‘ bar’ にマッチする 
+    \S
+    ホワイトスペース以外の 1 文字にマッチする
+    [^ \f\n\r\t\v?\u00a0\u1680?\u180e\u2000-\u200a?\u2028\u2029?\u202f\u205f?\u3000\ufeff]?に相当
+    例えば?/\S\w*/?は “foo bar” の ‘foo’ にマッチする 
+    \t
+    タブ (U+0009) にマッチする 
+    \v
+    垂直タブ (U+000B) にマッチする 
+    \w
+    アンダースコアを含むどの英数字にもマッチする
+    [A-Za-z0-9_]?に相当
+    例えば?/\w/?は、”apple,” の ‘a’ や “$5.28,” の ‘5’ や “3D” の ‘3’ にマッチする 
+    \W
+    前述以外の文字にマッチする
+    [^A-Za-z0-9_]?に相当
+    例えば?/\W/?や?/[^A-Za-z0-9_]/?は、”50%” の ‘%’ にマッチする 
+    \n
+    n?に正の整数が入る場合、正規表現内において?n?番目の括弧の部分にマッチした最新の部分文字列への後方参照となる（ カッコの数は左からカウントする ）
+    例えば?/apple(,)\sorange\1/?は “apple, orange, cherry, peach” の ‘apple, orange,’ にマッチする 
+    ?0
+    NULL 文字 (U+0000) にマッチする
+     この後ろに他の数字を続けることはできない（ \0?の後に（0 から 7 までの）数字が続くと 8 進数のエスケープシーケンスとなるため ） 
+    \xhh
+    hh（2 桁の 16 進数）コードからなる文字列にマッチする 
+    \uhhhh
+    hhhh（4 桁の 16 進数）コードからなる文字列にマッチする 
+    
+
+     ■ファイルアップロード
+    upload.html
+     
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta charset="utf-8">
+    <title>upload</title>
+    </head>
+    <body>
+        <div id="wrapper">
+            <div>
+                <input id="uploadFile" type="file" />
+            </div>
+            <div>
+                <input id="uploadButton" type="button" value="送信" />
+            </div>
+            <div>
+                <p id="message">ファイルを選択して「送信」ボタンを押してください。</p>
+            </div>
+            <div>
+                <progress id="uploadProgress" max="100" value="0"></progress>
+            </div>
+        </div>
+        <script type="text/javascript">
+        <!--
+            (function() {
+
+                var post_file = function(upload_file) {
+                    var maeesage = document.getElementById("message");
+                    maeesage.innerHTML = "アップロード中です。";
+
+                    // ★ポイント1
+                    var content_length = upload_file.size
+                    var content_type = upload_file.type
+                    var file_name = upload_file.name;
+
+                    // ★ポイント2
+                    var xhr = new XMLHttpRequest();
+                    xhr.open('POST', '/todo-rest/upload/chunked', true);
+                    xhr.setRequestHeader('Content-type', content_type);
+                    xhr.setRequestHeader('Content-Length', content_length);
+                    xhr.setRequestHeader('X-FILE-NAME', file_name);
+
+                    // ★ポイント3
+                    xhr.onload = function(e) {
+                        if (this.readyState == 4) {
+                            maeesage.innerHTML = "アップロードが完了しました。";
+                        }
+                    };
+
+                    // ★ポイント4
+                    var progress = document.getElementById("uploadProgress");
+                    xhr.upload.onprogress = function(e) {
+                        if (e.lengthComputable) {
+                            progress.value = (e.loaded / e.total) * 100;
+                        }
+                    };
+
+                    // ★ポイント5
+                    xhr.send(upload_file);
+                };
+
+                // ★ポイント6
+                document.getElementById("uploadButton").addEventListener(
+                        'click',
+                        function() {
+                            var element_file = document
+                                    .getElementById("uploadFile");
+                            var upload_file = element_file.files[0];
+
+                            post_file(upload_file);
+                        }, false);
+            })();
+            -->
+        </script>
+    </body>
+
+    ■★★★详解如何在Node.js的httpServer中接收前端发送的arraybuffer数据
+
+     更新时间：2018年11月11日 09:57:52   作者：杨周龙    我要评论 
+
+    这篇文章主要介绍了详解如何在Node.js的httpServer中接收前端发送的arraybuffer数据，小编觉得挺不错的，现在分享给大家，也给大家做个参考。一起跟随小编过来看看吧
+    最近使用了protobuf进行数据交互，发送在node.js接收前端的二进制数据出现了数据错误等问题。后来发现思路上面的问题，在req.on('data',()=>{})事件中的处理不适当才引发数据错乱。借此发
+    我先直接贴正确接收二进制数据代码
+     
+    const server = http.createServer((req, res) => {
+        if(req.method==='OPTIONS'){
+          res.setHeader("Access-Control-Allow-Origin", "*");
+          res.statusCode=200;
+        }
+        if(req.method==='POST'){
+         // 存储数组空间
+         let msg=[];
+         // 接收到数据消息
+         req.on('data',(chunk)=>{
+          if(chunk){
+           msg.push(chunk);
+          }
+         })
+         // 接收完毕
+         req.on('end',()=>{
+          // 对buffer数组阵列列表进行buffer合并返回一个Buffer
+          let buf=Buffer.concat(msg);
+          conosole.log(buf)//提取Buffer正确
+         })         
+    }  
+    });
+    server.listen(3000,'127.0.0.1');
+     
+
+    在nodejs中接收buffer数据需要以数组阵列的方式存储然后通过buffer.concat对数组阵列合并创建新的arraybuffer。这样就正确的接收二进制数据了。
+
+    示例二：
+
+    以后端传送threejs中的点阵数组为例:
+
+    后端:
+     
+    let buffer = Buffer.alloc((points.length + 4) * 4)
+     
+    //points.length + 4:预留前四个数字为其他信息(比如两个数字为一组,或者三个数字为一组)
+      
+    //预留位置
+    buffer.writeFloatLE(1, 0)
+    buffer.writeFloatLE(2, 4)
+    buffer.writeFloatLE(3, 8)
+    buffer.writeFloatLE(4, 12)
+     
+    //buffer前四个数为信息
+    //point数据从第16位开始写入
+    for (let i = 0, len = points.length; i < len; i++) {
+    　　buffer.writeFloatLE(points[i], i * 4 + 16)
+    }
+    res.send(buffer)
+
+    前端:
+     
+    let pointXhr = new XMLHttpRequest()
+    pointXhr.onreadystatechange = function () {
+    　　var DONE = pointXhr.DONE || 4;
+    　　if (pointXhr.readyState === DONE) {
+    　　　　let buffer = pointXhr.response
+    　　　　let bufferArray = new Float32Array(buffer);
+    　　　　for (var i = 0; i < buffer.length; ++i) {
+    　　　　　　bufferArray[i] = buffer[i];
+    　　　　}
+    　　　　let pointsArray = bufferArray.slice(4)
+    　　　　let points = []
+    　　　　//pointsArray 点阵从第5个开始(前四个数为其他信息)
+    　　　　for (let i = 0, l = pointsArray.length / 3; i < l; i++) {
+    　　　　　　points.push({
+    　　　　　　　　x: pointsArray[i * 3],
+    　　　　　　　　y: pointsArray[i * 3 + 1],
+    　　　　　　　　z: pointsArray[i * 3 + 2]
+    　　　　　　})
+    　　　　}
+    　　　　callback(points)
+    　　}
+    }
+    pointXhr.open("POST",url,true);
+    pointXhr.responseType = 'arraybuffer';
+    pointXhr.send(null);
+
+    前端接收图片buffer
+     
+    let imageXhr = new XMLHttpRequest()
+    imageXhr.onreadystatechange = function () {
+    　　var DONE = imageXhr.DONE || 4;
+    　　if (imageXhr.readyState === DONE) {
+    　　　　if (imageXhr.response) {
+    　　　　　　let bufferArray = imageXhr.response
+    　　　　　　let uint8Array = new Uint8Array(bufferArray);
+    　　　　　　for (var i = 0; i < bufferArray.length; ++i) {
+    　　　　　　uint8Array[i] = bufferArray[i];
+    　　　　}
+    　　　　callback(uint8Array)
+    　　　　}
+    　　}
+    }
+    imageXhr.open("POST",url,true);
+    imageXhr.responseType = 'arraybuffer';
+    imageXhr.send(null);
+     
+
+    以上就是本文的全部内容，希望对大家的学习有所帮助，也希望大家多多支持脚本之家
+ ★★★<img src="#" alt="xxx" id="idimag"> imgのidは最後に書かないとだめ。
