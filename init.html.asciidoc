@@ -3,136 +3,9 @@
  <meta charset="utf-8">
  <title>検索・登録・更新・削除のテスト</title>
  
- <style>
-     body{
-         display:flex;
-         flex-direction:column; /*… 子要素の並ぶ向き*/
-         justify-content:center; /*… 水平方向の揃えflex-start;flex-end;space-between;space-around; */
-         max-width:990px;
-         margin-right: auto;
-         margin-left : auto;
-    }
-    .divwraplr,.divwraptm{
-         display:flex;
-         flex-direction:row; /*… 子要素の並ぶ向き*/
-         flex-wrap:wrap; /*… 子要素の折り返し*/
-         justify-content:center; /*… 水平方向の揃えflex-start;flex-end;space-between;space-around; */
-         align-items:stretch; /*… 垂直方向の揃え*/
-         align-content: space-around; /*… 複数行にした時の揃え*/
-         flex-grow:1; /*… 子要素の伸びる比率*/
-         flex-shrink:1; /*… 子要素の縮む比率*/
-         flex-basis:auto; /*… 子要素のベースとなる幅の指定*/
-         align-self:stretch; /*… 子要素の垂直方向の揃え*/
-         width:auto;
-         height:auto;
-         min-height:1%;
-         min-width:1%;
-         max-width:auto;
-         font-family: 'ＭＳ ゴシック','sans-serif','BatangChe','DotumChe','GlimChe','Terminal';
-         font-size:;
-         padding-top:0.1%;   /*（値）上の余白を指定する */
-         padding-bottom:0.1%;    /*（値）下の余白を指定する*/ 
-         padding-left:0.1%;/*（値）左の余白を指定する */
-         padding-right:0.1%;     /*（値）右の余白を指定する*/
-         margin-top:0.1%;    /*（値）上マージンを指定する */
-         margin-bottom:0.1%;  /*（値）下マージンを指定する */
-         margin-left:0.1%;    /*（値）左マージンを指定する */
-         margin-right:0.1%;    /*（値）右マージンを指定する*/
-         border-top-width:;/*（値）上枠線の太さを指定する */
-         border-bottom-width:;/*（値）下枠線の太さを指定する */
-         border-left-width:;/*（値）左枠線の太さを指定する */
-         border-right-width:;/*（値）右枠線の太さを指定する*/
-         border-top-style:;/*（スタイル）上枠線にスタイルを指定する none：枠線なし/solid：実線/double：二重線/dotted：点線*/
-         border-bottom-style:;/*（スタイル）下枠線にスタイルを指定する none：枠線なし/solid：実線/double：二重線/dotted：点線*/
-         border-left-style:;/*（スタイル）左枠線にスタイルを指定する none：枠線なし/solid：実線/double：二重線/dotted：点線*/
-         border-right-style:;/*（スタイル）右枠線にスタイルを指定するnone：枠線なし/solid：実線/double：二重線/dotted：点線*/
-         border-top-color:;/*（色）上枠線に色を指定する */
-         border-bottom-color:;/*（色）下枠線に色を指定する */
-         border-left-color:;/*（色）左枠線に色を指定する */
-         border-right-color:;/*（色）右枠線に色を指定する*/
-         background-color:;
-         text-background-color:;
-         text-border-Color:;
-     }
-     .divwraptm{
-         flex-direction:column;
-     }
-     .divleft,.divright,.divtop,.divbottom{
-         display:flex;
-         flex-direction:row; /*… 子要素の並ぶ向き*/
-         flex-wrap:wrap; /*… 子要素の折り返し*/
-         justify-content:space-around; /*… 水平方向の揃え*/
-         align-items:space-around;/* … 垂直方向の揃え*/
-         align-content:space-around; /*… 複数行にした時の揃え*/
-         flex-grow:1; /*… 子要素の伸びる比率*/
-         flex-shrink:1; /*… 子要素の縮む比率*/
-         flex-basis:auto; /*… 子要素のベースとなる幅の指定*/
-         align-self:stretch; /*… 子要素の垂直方向の揃え*/
-         background-color:;
-         text-border-Color: rgba(60, 160, 220, 0.8);
-         width:auto;
-         height:auto;
-         min-height:1%;
-         min-width:1%;
-         font-size:;
-         padding-top:0.1%;   /*（値）上の余白を指定する */
-         padding-bottom:0.1%;    /*（値）下の余白を指定する*/ 
-         padding-left:0.1%;/*（値）左の余白を指定する */
-         padding-right:0.1%;     /*（値）右の余白を指定する*/
-         margin-top:0.1%;    /*（値）上マージンを指定する */
-         margin-bottom:0.1%;  /*（値）下マージンを指定する */
-         margin-left:0.1%;    /*（値）左マージンを指定する */
-         margin-right:0.1%;    /*（値）右マージンを指定する*/
- 
-     }
-     .divright{
-         justify-content:flex-end; /*… 水平方向の揃え*/
-     }
-     .divtop,.divbottom{
-         flex-direction:column; /*… 子要素の並ぶ向き*/
-     }
-     .divbottom{
-         align-items:flex-end; /*… 垂直方向の揃え*/
-     }
-     .btn,.lab,.frm{
-         font-family: 'ヒラギノ角ゴ Pro W3','Hiragino Kaku Gothic Pro','メイリオ',Meiryo,'ＭＳ Ｐゴシック','MS PGothic',sans-serif;
-         background-color: rgba(96,80,220,0.4);  /*赤rgba(231,62,1,1)オレンジrgba(255,215,0,1) 青rgba(96,80,220,1)*/
-         text-border-Color:rgba(60, 160, 220, 0.8);  /*赤rgba(231,62,1,1)オレンジrgba(255,215,0,1) 青rgba(96,80,220,1)*/
-     }
-     .inp{
-         font-family: 'ヒラギノ角ゴ Pro W3','Hiragino Kaku Gothic Pro','メイリオ',Meiryo,'ＭＳ Ｐゴシック','MS PGothic',sans-serif;
-         text-border-Color: rgba(60, 160, 220, 0.8);     /*赤rgba(231,62,1,1)オレンジrgba(255,215,0,1) 青rgba(96,80,220,1)*/
-         margin-top:0.1%;    /*（値）上マージンを指定する */
-         margin-bottom:0.1%;  /*（値）下マージンを指定する */
-         margin-left:0.1%;    /*（値）左マージンを指定する */
-         margin-right:0.1%;    /*（値）右マージンを指定する*/
-     }
-     .divmsgnor,.divmsgwra,.divmsgerr{
-         max-width:auto;        
-         margin-top:1%;    /*（値）上マージンを指定する */
-         margin-bottom:1%;  /*（値）下マージンを指定する */
-         font-size:130%;
-     }
-     .divmsgnor{
-         background-color: rgba(96,80,220,0.4);   /*赤 rgba(242,0,60,1)オレンジrgba(255,159,0,1) 青rgba(96,80,220,1)*/
-         color:rgba(96,80,220,1);    /*赤 rgba(242,0,60,1)オレンジrgba(255,159,0,1) 青rgba(96,80,220,1)*/
- 
-     }
-     .divmsgwra{
-         background-color: rgba(255,159,0,0.4);   /*赤 rgba(242,0,60,1)オレンジrgba(255,159,0,1) 青rgba(96,80,220,1)*/
-         color:rgba(96,80,220,1);    /*赤 rgba(242,0,60,1)オレンジrgba(255,159,0,1) 青rgba(96,80,220,1)*/
- 
-     }
-     .divmsgerr{
-         background-color: rgba(231,62,1,0.4);   /*赤 rgba(242,0,60,1)オレンジrgba(255,159,0,1) 青rgba(96,80,220,1)*/
-         color:rgba(96,80,220,1);    /*赤 rgba(242,0,60,1)オレンジrgba(255,159,0,1) 青rgba(96,80,220,1)*/
- 
-     }
- </style>
- 
- 
+<LINK REL="stylesheet" TYPE="text/css" HREF="./hope/css/init.css">
  <script type="text/javascript" src="./hope/js/Chart.bundle.min.js"></script>
-<script type="text/javascript" src="./hope/js/encoding.js"></script>
+<script type="text/javascript" src="./hope/js/encoding.min.js"></script>
  <script type="text/javascript">
  var xmlreq ;
  var showretk;
@@ -164,7 +37,7 @@
              } 
         }else{
             document.getElementById("divmsgnor").innerHTML = "Loading...";
-         }
+        }
      };
          xmlreq.open("GET",filepath,false);
          xmlreq.send(null);
@@ -209,7 +82,7 @@
 
 
  function seterrmsg(err){
-    clearmsg();
+   clearmsg();
    document.getElementById("divmsgerr").innerHTML = "データ不備がありました。システムサポーターにご連絡ください。email:supporter@jsst.eek.jp";
    document.getElementById("divmsgerr").innerHTML +="<br>".concat(err.message);
     setnexprebtn(0);
@@ -266,12 +139,11 @@
      xmlreq = new XMLHttpRequest();//ここはcallback関数使えない
      // form 要素にアクセスしなければなりません
     var form = document.getElementById("frmman"); 
-
      xmlreq.onreadystatechange = function() {               // XMLHttpRequest オブジェクトの状態が変化した際に呼び出されるイベントハンドラ
          if(xmlreq.readyState == 4 && xmlreq.status == 200){   // サーバーからのレスポンスが完了し、かつ、通信が正常に終了した場合
             // ファイルをダウンロードする
                 var blob = xmlreq.response;
-                urlblob=window.URL.createObjectURL(blob);;
+                urlblob=(window.URL || window.webkitURL).createObjectURL(blob);;
                 if (window.navigator.msSaveBlob) { 
                     // msSaveOrOpenBlobの場合はファイルを保存または開ける
                     window.navigator.msSaveOrOpenBlob(blob,url.replace(/.*\//,"")); 
@@ -279,19 +151,33 @@
                     document.getElementById("dowtes").href = urlblob;
                     
                 }
+///*ブラウザでファイル開くstart
                 if(ext=="txt"){
                     //テキストファイルをブラウザに読み込む
                     reader.readAsText(blob);
                     reader.onloadend=function(){document.getElementById("dowtxt").textContent = reader.result}
                 }else if(ext=="pdf"){
-                    document.getElementById("dowpdf").src = urlblob;
                     document.getElementById("dowpdf1").src = urlblob;
-                }
+                    document.getElementById("dowimg").src = urlblob;
+//                    document.getElementById("dowpdf").data = urlblob; //IEはセキュリティ制御されたため、直接書き換えない
+/*
+//------------------------------------------------------------------
+                   //現在のObjectタグの内容を複製
+                    element=document.getElementById("dowpdf");
+                   var cln = element.cloneNode(true);
+                   //複製したもののdata要素を変更する
+                   cln.setAttribute("data",urlblob);
+                   //自分自身をdata要素変更後のエレメントに置き換える
+                   element.parentNode.replaceChild(cln, element);
+//------------------------------------------------------------------
+  */            }
                 else
                 {
                     //画像ファイルurlをimgにリンク
                     document.getElementById("dowimg").src = urlblob;
                 }
+//ブラウザでファイル開くend
+//*/
                 clearmsg();            
               if(xmlreq.response.responseJSON){
                 var resarray=JSON.parse(xmlreq.response.responseJSON,"utf-8");
@@ -744,20 +630,21 @@
          <br>
          <br>
          <input type='file' id='filsan' name='filsan' accept='*.*' onchange="checkfile(event);" multiple value="参照" class='btn'>
-         <input type ='button' id=btnupl' name='btnupl' onclick="uploadFiles(event);" class='btn' value="アップロード">
+         <input type ='button' id='btnupl' name='btnupl' onclick="uploadFiles(event);" class='btn' value="アップロード">
 
          <br>
          <br>
 
          <div id="divdow" class="divwaptm">
-         <a href='#'  download onclick='reqdownloadfromurl("download/download/downtest.txt")'>こちらからファイルダウンロード</a>
+         <a href="#" download onclick='reqdownloadfromurl("download/download/downtest.txt")'>こちらからテキストファイルダウンロード</a>
             <p alt="ダウンロードファイル" id='dowtxt'></p>
-         <br><a href='#'  download onclick='reqdownloadfromurl("download/download/downtest.jpg")'>こちらから画像ダウンロード</a>
-         <br>            <img  src="#" alt="ダウンロードファイル" id="dowimg">
-         <br><a href='#'  download onclick='reqdownloadfromurl("download/download/downtest.pdf")'>こちらから画像ダウンロード</a>
-         <br>            <embed src="" id='dowpdf'></embed>
-         <br><a href='#'  download onclick='reqdownloadfromurl("download/download/downtest.pdf")'>こちらから画像ダウンロード</a>
-         <br>            <object classid="CLSID:CA8A9780-280D-11CF-A24D-444553540000" src="" id='dowpdf1'></object>
+         <br><a href="#" download onclick='reqdownloadfromurl("download/download/downtest.jpg")'>こちらから画像ファイルダウンロード</a>
+         <br>            <img   alt="ダウンロードファイル" id="dowimg">
+         <br><a href="#" download onclick='reqdownloadfromurl("download/download/downtest.pdf")'>こちらからPDFファイルダウンロード</a>
+          <object id="dowpdf" data=""type="application/octet-binary" width="400" height="300">
+         <p>ご覧の環境では、object要素がサポートされていないようです。embed要素で表示します。</p>
+         <embed id="dowpdf1" >
+         </object>
         </div>
 
  
