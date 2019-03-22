@@ -1,5 +1,5 @@
-@charset “UTF-8”;
-@import url("other.css");
+ @charset “UTF-8”;
+ @import url("other.css");
      body{
          display:flex;
          flex-direction:column; /*… 子要素の並ぶ向き*/
