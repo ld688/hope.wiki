@@ -82,9 +82,9 @@
                         seterr(err);
                     }
                      res.writeHead(200,{'Content-Type': 'application/octet-binary'});
-                     res.write(data);
+                     res.end(data)
                      console.log("data.length="+data.length);
-                     res.end();
+                     
                  }
              );
 
@@ -192,8 +192,8 @@
                 seterr(err);
              }
                  res.writeHead(200, {'Content-Type': 'text/html'});
-                 res.write(data);
-                 res.end();
+                 res.end(data);
+
              }
          );
      }
@@ -204,8 +204,8 @@
                 seterr(err);
              }
                  res.writeHead(200, {'Content-Type': 'text/html'});
-                 res.write(data);
-                 res.end();
+                 res.end(data)
+
              }
          );
      }
@@ -216,8 +216,8 @@
                 seterr(err);
              }
                  res.writeHead(200,{'Content-Type':'text/javascript'});
-                 res.write(data);
-                 res.end();
+                 res.end(data)
+
              }
          );
      }
@@ -228,8 +228,8 @@
                 seterr(err);
              }
                  res.writeHead(200,{'Content-Type':'text/javascript'});
-                 res.write(data);
-                 res.end();
+                 res.end(data)
+
              }
          );
      }
@@ -252,8 +252,8 @@
                 seterr(err);
              }
                  res.writeHead(200,{'Content-Type': 'text/css'})
-                 res.write(data);
-                 res.end();
+                 res.end(data)
+
              }
          );
      }
@@ -264,8 +264,8 @@
                 seterr(err);
              }
                  res.writeHead(200,{'Content-Type': 'image/png'});
-                 res.write(data, 'binary');
-                 res.end();
+                 res.end(data, 'binary')
+
              }
          );
      }
@@ -283,8 +283,8 @@
              
              res.writeHead(200,{'Content-Type':'text/html'});
              res.write('<head><meta charset="UTF-8"></head>');
-             res.write(rendarHtml);
-             res.end();
+             res.end(rendarHtml)
+
   
          });
        }
@@ -322,8 +322,7 @@
  	    req.on('end', function() {
  		//パースする
          //querystring.parse(data);
- 	    res.write(decodeURIComponent(data));
-         res.end(" this is from post end!")
+ 	    res.end(decodeURIComponent(data));
  		});
  
  	}
