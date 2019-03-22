@@ -1,0 +1,127 @@
+@charset “UTF-8”;
+@import url("other.css");
+     body{
+         display:flex;
+         flex-direction:column; /*… 子要素の並ぶ向き*/
+         justify-content:center; /*… 水平方向の揃えflex-start;flex-end;space-between;space-around; */
+         max-width:990px;
+         margin-right: auto;
+         margin-left : auto;
+    }
+    .divwraplr,.divwraptm{
+         display:flex;
+         flex-direction:row; /*… 子要素の並ぶ向き*/
+         flex-wrap:wrap; /*… 子要素の折り返し*/
+         justify-content:center; /*… 水平方向の揃えflex-start;flex-end;space-between;space-around; */
+         align-items:stretch; /*… 垂直方向の揃え*/
+         align-content: space-around; /*… 複数行にした時の揃え*/
+         flex-grow:1; /*… 子要素の伸びる比率*/
+         flex-shrink:1; /*… 子要素の縮む比率*/
+         flex-basis:auto; /*… 子要素のベースとなる幅の指定*/
+         align-self:stretch; /*… 子要素の垂直方向の揃え*/
+         width:auto;
+         height:auto;
+         min-height:1%;
+         min-width:1%;
+         max-width:auto;
+         font-family: 'ＭＳ ゴシック','sans-serif','BatangChe','DotumChe','GlimChe','Terminal';
+         font-size:;
+         padding-top:0.1%;   /*（値）上の余白を指定する */
+         padding-bottom:0.1%;    /*（値）下の余白を指定する*/ 
+         padding-left:0.1%;/*（値）左の余白を指定する */
+         padding-right:0.1%;     /*（値）右の余白を指定する*/
+         margin-top:0.1%;    /*（値）上マージンを指定する */
+         margin-bottom:0.1%;  /*（値）下マージンを指定する */
+         margin-left:0.1%;    /*（値）左マージンを指定する */
+         margin-right:0.1%;    /*（値）右マージンを指定する*/
+         border-top-width:;/*（値）上枠線の太さを指定する */
+         border-bottom-width:;/*（値）下枠線の太さを指定する */
+         border-left-width:;/*（値）左枠線の太さを指定する */
+         border-right-width:;/*（値）右枠線の太さを指定する*/
+         border-top-style:;/*（スタイル）上枠線にスタイルを指定する none：枠線なし/solid：実線/double：二重線/dotted：点線*/
+         border-bottom-style:;/*（スタイル）下枠線にスタイルを指定する none：枠線なし/solid：実線/double：二重線/dotted：点線*/
+         border-left-style:;/*（スタイル）左枠線にスタイルを指定する none：枠線なし/solid：実線/double：二重線/dotted：点線*/
+         border-right-style:;/*（スタイル）右枠線にスタイルを指定するnone：枠線なし/solid：実線/double：二重線/dotted：点線*/
+         border-top-color:;/*（色）上枠線に色を指定する */
+         border-bottom-color:;/*（色）下枠線に色を指定する */
+         border-left-color:;/*（色）左枠線に色を指定する */
+         border-right-color:;/*（色）右枠線に色を指定する*/
+         background-color:;
+         text-background-color:;
+         text-border-Color:;
+     }
+     .divwraptm{
+         flex-direction:column;
+     }
+     .divleft,.divright,.divtop,.divbottom{
+         display:flex;
+         flex-direction:row; /*… 子要素の並ぶ向き*/
+         flex-wrap:wrap; /*… 子要素の折り返し*/
+         justify-content:space-around; /*… 水平方向の揃え*/
+         align-items:space-around;/* … 垂直方向の揃え*/
+         align-content:space-around; /*… 複数行にした時の揃え*/
+         flex-grow:1; /*… 子要素の伸びる比率*/
+         flex-shrink:1; /*… 子要素の縮む比率*/
+         flex-basis:auto; /*… 子要素のベースとなる幅の指定*/
+         align-self:stretch; /*… 子要素の垂直方向の揃え*/
+         background-color:;
+         text-border-Color: rgba(60, 160, 220, 0.8);
+         width:auto;
+         height:auto;
+         min-height:1%;
+         min-width:1%;
+         font-size:;
+         padding-top:0.1%;   /*（値）上の余白を指定する */
+         padding-bottom:0.1%;    /*（値）下の余白を指定する*/ 
+         padding-left:0.1%;/*（値）左の余白を指定する */
+         padding-right:0.1%;     /*（値）右の余白を指定する*/
+         margin-top:0.1%;    /*（値）上マージンを指定する */
+         margin-bottom:0.1%;  /*（値）下マージンを指定する */
+         margin-left:0.1%;    /*（値）左マージンを指定する */
+         margin-right:0.1%;    /*（値）右マージンを指定する*/
+ 
+     }
+     .divright{
+         justify-content:flex-end; /*… 水平方向の揃え*/
+     }
+     .divtop,.divbottom{
+         flex-direction:column; /*… 子要素の並ぶ向き*/
+     }
+     .divbottom{
+         align-items:flex-end; /*… 垂直方向の揃え*/
+     }
+     .btn,.lab,.frm{
+         font-family: 'ヒラギノ角ゴ Pro W3','Hiragino Kaku Gothic Pro','メイリオ',Meiryo,'ＭＳ Ｐゴシック','MS PGothic',sans-serif;
+         background-color: rgba(96,80,220,0.4);  /*赤rgba(231,62,1,1)オレンジrgba(255,215,0,1) 青rgba(96,80,220,1)*/
+         text-border-Color:rgba(60, 160, 220, 0.8);  /*赤rgba(231,62,1,1)オレンジrgba(255,215,0,1) 青rgba(96,80,220,1)*/
+     }
+     .inp{
+         font-family: 'ヒラギノ角ゴ Pro W3','Hiragino Kaku Gothic Pro','メイリオ',Meiryo,'ＭＳ Ｐゴシック','MS PGothic',sans-serif;
+         text-border-Color: rgba(60, 160, 220, 0.8);     /*赤rgba(231,62,1,1)オレンジrgba(255,215,0,1) 青rgba(96,80,220,1)*/
+         margin-top:0.1%;    /*（値）上マージンを指定する */
+         margin-bottom:0.1%;  /*（値）下マージンを指定する */
+         margin-left:0.1%;    /*（値）左マージンを指定する */
+         margin-right:0.1%;    /*（値）右マージンを指定する*/
+     }
+     .divmsgnor,.divmsgwra,.divmsgerr{
+         max-width:auto;        
+         margin-top:1%;    /*（値）上マージンを指定する */
+         margin-bottom:1%;  /*（値）下マージンを指定する */
+         font-size:130%;
+     }
+     .divmsgnor{
+         background-color: rgba(96,80,220,0.4);   /*赤 rgba(242,0,60,1)オレンジrgba(255,159,0,1) 青rgba(96,80,220,1)*/
+         color:rgba(96,80,220,1);    /*赤 rgba(242,0,60,1)オレンジrgba(255,159,0,1) 青rgba(96,80,220,1)*/
+ 
+     }
+     .divmsgwra{
+         background-color: rgba(255,159,0,0.4);   /*赤 rgba(242,0,60,1)オレンジrgba(255,159,0,1) 青rgba(96,80,220,1)*/
+         color:rgba(96,80,220,1);    /*赤 rgba(242,0,60,1)オレンジrgba(255,159,0,1) 青rgba(96,80,220,1)*/
+ 
+     }
+     .divmsgerr{
+         background-color: rgba(231,62,1,0.4);   /*赤 rgba(242,0,60,1)オレンジrgba(255,159,0,1) 青rgba(96,80,220,1)*/
+         color:rgba(96,80,220,1);    /*赤 rgba(242,0,60,1)オレンジrgba(255,159,0,1) 青rgba(96,80,220,1)*/
+ 
+     }
+  
