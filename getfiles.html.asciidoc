@@ -1,0 +1,66 @@
+    <!DOCTYPE html>
+    <html lang='ja'>
+    <head>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8">
+    <title>ローカルフォルダ内のファイルリスト表示（IEのみ）</title>
+    <script type="text/javascript">
+            function disp(){
+                //ローカル以外のディレクトリ指定
+                var dir='\\\\10.202.5.116\\share\\協力会社別フォルダ\\ANC\\劉丹\\everyone\\資料\\マシン関連\\999999定期バックアップ\\howknow';
+    /* ローカルだけファイル所在ディレクトリ配下一覧を取得できる、ローカル以外はできません。
+                var loc = location.pathname,
+                dir = loc.substring(0, loc.lastIndexOf('/')).replace(/\/(.*):/g,"$1:").replace(/\//g,"\\");
+    */
+                var wsh = new ActiveXObject("WScript.Shell");
+                var cmdline="cmd /c dir /b /s ".concat(dir);
+                objExec=wsh.Exec(cmdline)
+                loopsec=0;
+                loopcount=0;
+                while(objExec.Status != 0){
+                   document.getElementById('result').innerHTML = "ファイル情報取得中。。。"; 
+
+                   wsh.Run("ping -n 2 -i 1 127.0.0.1", 0, true);
+                    loopsec +=1;
+                    if(loopsec>=30){
+                         document.getElementById('msg').innerHTML = "ファイル情報取得は30秒超えました。これ以上を取得しません。";
+                         break;//30秒タイムアウト
+                    }
+                    loopcount +=1;
+
+                    if(loopcount>=1000){
+                        document.getElementById('msg').innerHTML = "ファイル情報は10000回超えました。これ以上を取得しません。";
+                         break;//1万回タイムアウト
+                    }
+
+                }            
+                document.getElementById('result').innerHTML = "ファイル情報取得完了：" 
+                loopcount=0;
+                while(!objExec.StdOut.AtEndOfStream ){
+                    var filepath=objExec.StdOut.ReadLine();
+                    if(typeof filepath != "undefined"){
+                        href="<br><br><a href=file:///"+filepath+" target='_blank'>"+filepath.replace(/.*\\/,'')+"</a>";
+                		document.getElementById('result').innerHTML += href;
+                    }
+                    loopcount +=1;
+                    if(loopcount>=1000){
+                         break;//1千回タイムアウト
+                    }
+                }
+               document.getElementById('msg').innerHTML = "ファイル情報は"+loopcount+"取得しました。"; 
+
+
+
+
+            }
+
+    </script>
+    </head>
+    <body>
+    <br>
+    <div id='msg'></div>
+    <div id='result'>結果</div>
+    <script type="text/javascript">
+    disp();
+    </script>
+    </body>
+    </html>
